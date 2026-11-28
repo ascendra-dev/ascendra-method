@@ -129,11 +129,11 @@ Build what the checkpoint's blocks say, and nothing more.
 Every gate runs, in this order. A failed gate is fixed in the code, not the test, before the next runs. Change a test only when the test is wrong, and say so in the Built block.
 
 1. **Static:** type check, lint, and the boundary check, in each repository touched.
-2. **Tests:** every test the checkpoint names, against the real thing (the real database as the app's own role, not a mock) unless the plan says otherwise. At least one fails without this change: confirm it. Then every earlier test of the unit.
+2. **Tests:** every test the checkpoint names, against the real thing (the real database as the app's own role, not a mock) unless the plan says otherwise. At least one fails without this change: confirm it. Then every earlier test of the unit, in each repository the checkpoint touched: the unit, database and browser tests the unit wrote. Other units' tests aren't run at a checkpoint (MD-005).
 3. **Financial checks:** for a money command, every check its block lists.
 4. **Design parity (screens):** render each artboard the parity line names and the built surface at the same size, with the seed and the clock the plan's header gives. Look at both. List every difference in layout, text, parts and states. Fix what's wrong; a difference you keep goes in the Built block with its reason, and must be in A12 or proposed for it.
 5. **Developer's check:** run its steps yourself where you can and record the result. The developer runs them again with the commit.
-6. **A chunk's last checkpoint:** run the chunk's acceptance steps on the running product and record the result. List the commits the chunk's pull request into `b{UU}` will hold.
+6. **A chunk's last checkpoint:** start every suite of each repository the chunk touched (unit, database, and every unit's browser tests) in the background, then run the chunk's acceptance steps on the running product and record the result (MD-005). A failure in the full run is fixed in the code before the report, unless the test fails the same on the commit before the chunk: then it is reported as found, not fixed, under "Needs the PO". List the commits the chunk's pull request into `b{UU}` will hold.
 7. **The close:** the demo as a browser test, the browser tests of every closed unit, the financial checks. Then stop:
 
    > "B{UU} passes its demo and the regression of {N} closed units. Every chunk's pull request is merged into `b{UU}`. Shall I open the pull request merging `b{UU}` into the main line, and deploy to staging once you've merged it?"
@@ -211,7 +211,9 @@ CHUNK BUILT: {CODE} {CHUNK}
 ─────────────────────────────────────────
 Goal:           {what a reviewer can now see working}
 Checkpoints:    {IDs}, each one commit on {repo} b{UU}.{chunk}-{slug} (not pushed)
-Tests:          {N} passed, on {where}; each checkpoint's new test fails without it
+Tests:          {N} passed, on {where}; each checkpoint's new test fails without it;
+                the full suites at the chunk's end: {N} passed / {failures, and
+                whether they fail before the chunk too}
 Parity:         {no differences / N kept, listed / no screens}
 Tests checked:  {yes, N breaks caught / no}
 Decided myself: {every item, by checkpoint, with its reason / none}

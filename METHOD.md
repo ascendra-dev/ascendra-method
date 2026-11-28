@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.6 |
+| Version | 1.7 |
 | Date | 2026-11-27 |
 | Status | Agreed by the PO, 2026-11-27 |
 
@@ -421,3 +421,4 @@ Writing the Blueprint is done with the AI, guided by its template and `guides/`,
 | 1.4 | 2026-11-25 | MD-002: plans keep their length in check with a stated reason; gaps asked or decided by the AI; building through the chunk; chunk pull requests into the unit's branch, merged into the main line at the close |
 | 1.5 | 2026-11-25 | MD-003: `/build-checkpoint` renamed `/build-chunk`; the builder merges a chunk into the unit's branch, the PO accepts it and alone merges the unit into the main line; the hold passes with the chunk when people take turns |
 | 1.6 | 2026-11-27 | MD-004: manual testing, a separate activity nothing reads (§8.5); terms Test case, Registry, Round, Issue; Testing under Operations; `delivery/testing/`; testing's files outside the hold |
+| 1.7 | 2026-11-28 | MD-005: `/build-chunk` runs the unit's tests after each checkpoint, and every suite once, in the background, at a chunk's last checkpoint |
