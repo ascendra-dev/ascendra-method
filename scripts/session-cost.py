@@ -4,7 +4,9 @@
 Reads the Claude Code transcripts on this machine (~/.claude/projects/*/*.jsonl),
 finds every run of a method command, and prints per run: the command and its
 arguments, turns, cache read, cache write, output, the context per turn (average
-and largest), the wall time, and the time spent in tools by kind.
+and largest), the wall time, the time spent in tools by kind, and the tokens its
+tool results brought in by kind: the plan or the brief, standards, code, test output
+(MD-007; estimated at four characters a token).
 
 It reads nothing else and sends nothing anywhere.
 
@@ -17,7 +19,8 @@ names it ("start /plan-unit for B05", marked "from chat"), and ends where the ne
 starts in the same session, or at the session's end. A turn is one request to
 the model; a request split over several transcript lines is counted once.
 Context is input + cache write + cache read for that request. Subagent turns
-(side chains) are left out and counted on their own.
+(side chains) are left out and counted on their own. The text a skill loads when
+it starts is never taken for a command named in chat.
 """
 
 import argparse
@@ -72,6 +75,33 @@ def tool_kind(name, tool_input):
     return "other"
 
 
+def result_kind(kind, tool_input):
+    """What a tool result brought in: the plan or the brief, standards, code, test output."""
+    s = json.dumps(tool_input or {})
+    if "brief.py" in s or "delivery/units/" in s or re.search(r"(?<![\w.-])b[0-9a-z]*(-[0-9a-z]+)+\.md", s):
+        return "plan"
+    if "standards/" in s or "stacks/" in s:
+        return "standards"
+    if kind in ("tests", "static"):
+        return "test_output"
+    if kind == "reads":
+        return "code"
+    return None
+
+
+def result_tokens(content):
+    """A tool result's tokens: its text at four characters a token, an image at about 1,600."""
+    if isinstance(content, str):
+        return len(content) // 4
+    n = 0
+    for part in content if isinstance(content, list) else []:
+        if isinstance(part, dict) and part.get("type") == "image":
+            n += 1600
+        elif isinstance(part, dict):
+            n += len(part.get("text", "")) // 4
+    return n
+
+
 def text_of(content):
     if isinstance(content, str):
         return content
@@ -85,7 +115,7 @@ def new_run(session, project, command, args, start):
         "session": session, "project": project, "command": command, "args": args,
         "start": start, "end": start, "turns": 0, "cache_read": 0, "cache_write": 0,
         "input": 0, "output": 0, "contexts": [], "side_turns": 0,
-        "tool_time": {}, "tool_calls": {},
+        "tool_time": {}, "tool_calls": {}, "read_tokens": {},
     }
 
 
@@ -106,7 +136,7 @@ def runs_in(path):
             if d.get("type") == "user" and not d.get("isSidechain"):
                 text = text_of(msg.get("content"))
                 m = COMMAND_RE.search(text)
-                said = None if m or text.lstrip().startswith("# ") else SAID_RE.search(text)
+                said = None if m or d.get("isMeta") or text.lstrip().startswith("# ") else SAID_RE.search(text)
                 if said:
                     run = new_run(session, project, said.group(1), (said.group(2).strip()[:60] + " (from chat)").strip(), when)
                     runs.append(run)
@@ -121,7 +151,9 @@ def runs_in(path):
                 if isinstance(msg.get("content"), list):
                     for c in msg["content"]:
                         if isinstance(c, dict) and c.get("type") == "tool_result":
-                            kind, started, owner = pending.pop(c.get("tool_use_id"), (None, None, None))
+                            kind, started, owner, rk = pending.pop(c.get("tool_use_id"), (None, None, None, None))
+                            if owner is not None and rk:
+                                owner["read_tokens"][rk] = owner["read_tokens"].get(rk, 0) + result_tokens(c.get("content"))
                             if owner is not None and started and when:
                                 secs = (when - started).total_seconds()
                                 owner["tool_time"][kind] = owner["tool_time"].get(kind, 0) + secs
@@ -136,7 +168,7 @@ def runs_in(path):
                         kind = tool_kind(c.get("name", ""), c.get("input"))
                         if not d.get("isSidechain"):
                             run["tool_calls"][kind] = run["tool_calls"].get(kind, 0) + 1
-                            pending[c.get("id")] = (kind, when, run)
+                            pending[c.get("id")] = (kind, when, run, result_kind(kind, c.get("input")))
             key = msg.get("id") or d.get("requestId") or d.get("uuid")
             usage = msg.get("usage")
             if not usage or key in seen:
@@ -185,6 +217,10 @@ def row(r):
         "git_min": round(tools.get("git", 0) / 60),
         "other_tools_min": round(sum(v for x, v in tools.items() if x not in ("tests", "static", "reads", "git")) / 60),
         "reads_calls": r["tool_calls"].get("reads", 0),
+        "plan_tokens": r["read_tokens"].get("plan", 0),
+        "standards_tokens": r["read_tokens"].get("standards", 0),
+        "code_tokens": r["read_tokens"].get("code", 0),
+        "test_output_tokens": r["read_tokens"].get("test_output", 0),
         "subagent_turns": r["side_turns"],
         "session": r["session"],
     }
@@ -219,11 +255,12 @@ def main():
         return
 
     head = ["Date", "Command", "Turns", "Cache read", "Cache write", "Output", "Ctx avg", "Ctx max",
-            "Wall", "Tests", "Static", "Reads", "Git", "Other", "Read calls"]
+            "Wall", "Tests", "Static", "Reads", "Git", "Other", "Read calls", "Plan in", "Std in", "Code in", "Test out"]
     body = [[x["date"], x["command"][:44], str(x["turns"]), k(x["cache_read"]), k(x["cache_write"]),
              k(x["output"]), k(x["context_avg"]), k(x["context_max"]), f"{x['wall_min']}m",
              f"{x['tests_min']}m", f"{x['static_min']}m", f"{x['reads_min']}m", f"{x['git_min']}m",
-             f"{x['other_tools_min']}m", str(x["reads_calls"])] for x in rows]
+             f"{x['other_tools_min']}m", str(x["reads_calls"]), k(x["plan_tokens"]),
+             k(x["standards_tokens"]), k(x["code_tokens"]), k(x["test_output_tokens"])] for x in rows]
     widths = [max(len(c) for c in col) for col in zip(head, *body)] if body else [len(h) for h in head]
     for line in [head] + body:
         print("  ".join(c.ljust(w) if i < 2 else c.rjust(w) for i, (c, w) in enumerate(zip(line, widths))))
