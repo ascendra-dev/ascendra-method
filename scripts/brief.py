@@ -1,25 +1,27 @@
 #!/usr/bin/env python3
-"""Print one checkpoint's brief, cut from its unit plan (MD-007).
+"""Print one checkpoint's brief, cut from its unit plan (MD-007, MD-008).
 
-Not read by any command yet: MD-008 decides what the brief holds and wires it into
-/build-increment. Until then it is run by hand, to check the plans' structure.
+Read once by a /build-increment session, in place of the plan's parts and the standards:
 
-Meant to be read once by a checkpoint session, in place of the plan's parts and the standards:
-
-    python3 scripts/brief.py ASCENDRA-PAY-004A B-SPINE.2.5
+    python3 scripts/brief.py ASCENDRA-PAY-004A B06.1.2
     python3 scripts/brief.py ASCENDRA-PAY-004A B-SPINE.2.5 --plan archive/b-spine-money-spine.md
 
-It cuts by the plan's fixed headings, never by its content: the header without its Sources and
-Versions rows; A0, A2 to A11 and A13 in full; A12 and A14 without their Why column (A1 left out);
-B0; the increment's heading with its Go line and its earlier checkpoints' Built blocks; the
-checkpoint's section; C2 and C3; the standards the brief cites by name (PAT-NNN rows, the stack
-profile's api-contract "Rule N", "module-shape §N"); and standards/conventions.md in full.
+It cuts by the documents' fixed headings, never by their content:
+- the plan: the header without its Sources and Versions rows; A0, A2 to A11 and A13 in full; A12
+  and A14 without their Why column (A1 left out); B0; the increment's heading with its Go line and
+  its earlier checkpoints' Built blocks; the checkpoint's section; C2 and C3;
+- the standards it cites by ID: PAT-NNN rows, the build reference's "Rule N", DR-NNN lines;
+- the conventions' Everywhere section, and its section for each repository the checkpoint's Size
+  line names (API ~N, web ~N); the build reference's section for each, but for the API, whose
+  rules come only as cited. A checkpoint with no Size line (a plan before MD-006) takes every
+  repository's sections. A "<Repository>: modules" section is never in the brief: the build reads
+  it when a checkpoint adds a module.
 
 Each section starts with a marker naming its first line in its file, so a write to the plan reads
 only that section. It reads only the plan and the standards; it writes nothing.
 
-If a section can't be found it prints which one to stderr and exits 2: the checkpoint then reads
-the plan in parts, as before MD-007.
+If a plan section can't be found it prints which one to stderr and exits 2: the checkpoint then
+reads the plan in parts, as before.
 """
 
 import argparse
@@ -106,13 +108,31 @@ def stack_dir(project):
     return os.path.join(METHOD, m.group(1)) if m else None
 
 
-def cited(text, project, out):
-    """Append the standards the brief names: PAT rows, contract rules, module-shape sections."""
+def read_lines(path):
+    return open(path, encoding="utf-8").read().split("\n") if os.path.exists(path) else []
+
+
+def by_title(lines, level, title):
+    return next((x for x in sections(lines, level) if x[0].lower() == title.lower()), None)
+
+
+def repositories(checkpoint_lines):
+    """The repositories the checkpoint's Size line names with a non-zero estimate; None when it has none."""
+    size = next((l for l in checkpoint_lines if l.startswith("**Size:**")), None)
+    if size is None:
+        return None
+    return [m.group(1) for m in re.finditer(r"([A-Za-z][\w-]*)\s*~\s*(\d+)", size) if int(m.group(2)) > 0]
+
+
+def cited(text, checkpoint_lines, project, out):
+    """Append the standards: cited PAT rows, Rule N, DR-NNN lines; the sections for the checkpoint's repositories."""
     std = os.path.join(project, "standards")
+    sd = stack_dir(project)
+    repos = repositories(checkpoint_lines)
+
     pats = sorted(set(re.findall(r"\bPAT-\d{3}\b", text)))
     if pats:
-        path = os.path.join(std, "patterns.md")
-        lines = open(path, encoding="utf-8").read().split("\n") if os.path.exists(path) else []
+        lines = read_lines(os.path.join(std, "patterns.md"))
         head = next((i for i, l in enumerate(lines) if l.startswith("| ID ") or l.startswith("| # ")), None)
         if head is not None:
             out.append(marker("Patterns' columns", "standards/patterns.md", head))
@@ -124,33 +144,48 @@ def cited(text, project, out):
                 continue
             out.append(marker(p, "standards/patterns.md", i))
             out.append(lines[i])
-    rules = sorted(set(int(n) for n in re.findall(r"\bRule (\d+)\b", text)))
-    sd = stack_dir(project)
-    if rules and sd:
-        path = os.path.join(sd, "api-contract.md")
-        lines = open(path, encoding="utf-8").read().split("\n") if os.path.exists(path) else []
-        secs = sections(lines, 2)
+
+    drs = sorted(set(re.findall(r"\bDR-\d{3}\b", text)))
+    if drs:
+        path = os.path.join(project, "experience", "design-rules.md")
+        lines = read_lines(path)
+        for d in drs:
+            i = next((i for i, l in enumerate(lines) if l.startswith("- **%s**" % d) or l.startswith("| %s |" % d)), None)
+            if i is not None:
+                out.append(marker(d, "experience/design-rules.md", i))
+                out.append(lines[i])
+
+    if sd:
+        path = os.path.join(sd, "build-reference.md")
+        lines = read_lines(path)
         rel = os.path.relpath(path, METHOD)
-        for n in rules:
-            hit = next((s for s in secs if re.match(r"Rule %d\b" % n, s[0])), None)
+        wanted = [r for r in (repos if repos is not None else [s[0] for s in sections(lines, 2) if s[0] not in ("Shared modules", "For the plan")]) if r.lower() != "api"]
+        taken = []
+        for r in wanted:
+            hit = by_title(lines, 2, r)
             if hit:
-                out.append(marker("Rule %d" % n, rel, hit[1]))
+                taken.append(hit[0].lower())
+                out.append(marker("Build reference, " + hit[0], rel, hit[1]))
                 out.extend(lines[hit[1]:hit[2]])
-    shapes = sorted(set(int(n) for n in re.findall(r"module-shape §(\d+)", text)))
-    if shapes:
-        path = os.path.join(std, "module-shape.md")
-        lines = open(path, encoding="utf-8").read().split("\n") if os.path.exists(path) else []
-        secs = sections(lines, 2)
-        for n in shapes:
-            hit = next((s for s in secs if s[0].startswith("%d. " % n)), None)
+        if "api" not in taken:
+            for n in sorted(set(int(n) for n in re.findall(r"\bRule (\d+)\b", text))):
+                hit = next((x for x in sections(lines, 3) if re.match(r"Rule %d\b" % n, x[0])), None)
+                if hit:
+                    out.append(marker("Rule %d" % n, rel, hit[1]))
+                    out.extend(lines[hit[1]:hit[2]])
+
+    lines = read_lines(os.path.join(std, "conventions.md"))
+    if lines:
+        h2 = [x[0] for x in sections(lines, 2) if x[0] != "Change log"]
+        wanted = ["Everywhere"]
+        repo_names = repos if repos is not None else [t for t in h2 if t != "Everywhere" and ":" not in t]
+        for r in repo_names:
+            wanted.append(r)
+        for t in wanted:
+            hit = by_title(lines, 2, t)
             if hit:
-                out.append(marker("module-shape §%d" % n, "standards/module-shape.md", hit[1]))
+                out.append(marker("Conventions, " + hit[0], "standards/conventions.md", hit[1]))
                 out.extend(lines[hit[1]:hit[2]])
-    path = os.path.join(std, "conventions.md")
-    if os.path.exists(path):
-        lines = open(path, encoding="utf-8").read().split("\n")
-        out.append(marker("Conventions, in full", "standards/conventions.md", 0))
-        out.extend(lines)
 
 
 def brief(project, checkpoint, plan):
@@ -199,12 +234,12 @@ def brief(project, checkpoint, plan):
         out.append(marker(title, rel, s))
         out.extend(lines[s:e])
 
-    cited("\n".join(out), project, out)
+    cited("\n".join(out), lines[ck[1]:ck[2]], project, out)
     return "\n".join(out).strip() + "\n"
 
 
 def main():
-    p = argparse.ArgumentParser(description="Print one checkpoint's brief, cut from its unit plan (MD-007).")
+    p = argparse.ArgumentParser(description="Print one checkpoint's brief, cut from its unit plan (MD-007, MD-008).")
     p.add_argument("code", help="the project's folder under projects/")
     p.add_argument("checkpoint", help="the checkpoint's ID, e.g. B03.1.2")
     p.add_argument("--plan", help="the plan's path, relative to the project (default: found in delivery/units/)")

@@ -18,7 +18,7 @@ Plan approved, Something to build and Earlier checkpoints built also count every
 
 ## Step 3: Read
 
-After the plan: every worklog's unapplied entries on this plan (Built, Status, Change, Finding). With the plan, they are its current state: an earlier Built block may still be an entry, the increment's Go may be in a Status entry, and a Change entry may already correct a block this checkpoint uses. Where an entry in another person's worklog disagrees with the plan, say so in Step 4.
+After the brief: every worklog's unapplied entries on this plan (Built, Status, Change, Finding). With the plan, they are its current state: an earlier Built block may still be an entry, the increment's Go may be in a Status entry, and a Change entry may already correct a block this checkpoint uses. Where an entry in another person's worklog disagrees with the plan, say so in Step 4.
 
 ## Step 4: The go and plan changes
 

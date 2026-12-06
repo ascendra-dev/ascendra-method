@@ -10,15 +10,16 @@
 > - **Block library:** the blocks checkpoints are built from. Copied into checkpoints as needed, then removed from the written plan.
 >
 > **Every plan:**
-> - **Copies, never points away.** A fact the build needs is written here, with a short source stamp: `(RULE-017)`, `(DEC-131)`, `(Architecture §4)`, `(SCR-093)`. A stamp says where it came from; the fact itself is here.
-> - **Decides.** A choice with a real alternative is a decision in A15 (question, answer, why), and a table cell points to it (`D4`). No "TBD", no "the builder decides".
-> - **Doesn't change the design silently.** What differs from the approved artboards, or what they imply but don't draw, is a proposal in A13, agreed by the PO before the plan is written.
-> - **Follows the project's Architecture and the stack profile.** Modules, folders, layers, how effects travel (audit, events, emails), the error contract and the naming of migrations come from there, copied into A0, A7 and the blocks. A plan names no module the Architecture doesn't list; a new one is a decision here and a promotion at the close.
+> - **Copies, never points away, except to the standards.** A fact the build needs from Requirements, Architecture, the design or the decision log is written here, with a short source stamp: `(RULE-017)`, `(DEC-131)`, `(Architecture §4)`, `(SCR-093)`. A stamp says where it came from; the fact itself is here. The standards are cited by ID, never copied: a pattern `PAT-NNN`, a contract rule "Rule N", a design rule `DR-NNN`; the build reads them, and the project's conventions, itself.
+> - **Decides.** A choice with a real alternative is a decision in A14 (question, answer, why), and a table cell points to it (`D4`). No "TBD", no "the builder decides".
+> - **Doesn't change the design silently.** What differs from the approved artboards, or what they imply but don't draw, is a proposal in A12, agreed by the PO before the plan is written.
+> - **Follows the project's Architecture and the stack profile.** Modules, folders, layers, how effects travel (audit, events, emails), the error contract and the naming of migrations come from there: the plan states only what is this unit's own. A plan names no module the Architecture doesn't list; a new one is a decision here and a promotion at the close.
 > - **Shows nothing fake.** A part that later work feeds shows its true current state (real data, even if empty) or is disabled with its reason. Only a whole page or navigation item of unbuilt work is hidden.
 > - **Names roles, not people,** except the sample people of the seed.
 > - **Names artboards by their exact title**, `SCR-NNN Screen name · state`.
+> - **Keeps every heading stable and unique.** Documents are read by section, never by line: the brief (`scripts/brief.py`) cuts the plan by these headings, so a heading is never renamed, repeated or removed.
 >
-> **When `/build-increment` reads it:** the header, Part A in full, the checkpoint being built (or Part C), the increment's Go line, and the Built blocks of earlier checkpoints in the same increment. The checkpoint's blocks are binding. It writes that checkpoint's Built block and Status, and appends to C2 and C3. A missing fact with one clear answer in the conventions, patterns or code is decided by the build and listed in the Built block's "Decided myself"; one that touches the design, scope, Requirements, Architecture, money or security stops the build for the PO and is never filled in from other sources. Either change is made in place, with its reason in A14 or A12 and one line in Versions. The close applies C2 to the current documents and freezes the plan.
+> **When `/build-increment` reads it:** through the brief, the header without Sources and Versions, Part A (A1 left out; A12 and A14 without their Why), the checkpoint being built (or Part C), the increment's Go line, B0, the Built blocks of earlier checkpoints in the same increment, C2 and C3, and the standards' lines the plan cites. The checkpoint's blocks are binding. It writes that checkpoint's Built block and Status, and appends to C2 and C3. A missing fact with one clear answer in the conventions, patterns or code is decided by the build and listed in the Built block's "Decided myself"; one that touches the design, scope, Requirements, Architecture, money or security stops the build for the PO and is never filled in from other sources. Either change is made in place, with its reason in A14 or A12 and one line in Versions. The close applies C2 to the current documents and freezes the plan.
 >
 > **File:** `projects/{CODE}/delivery/units/b{UU}-{slug}.md`, where `{UU}` is the design group's number (`b03-staff-and-roles.md`) or the unit's short name (`b-spine-first-payment.md`).
 
@@ -42,13 +43,13 @@
 
 ## A0. Standard behaviour
 
-> **Guide.** What holds for every surface and endpoint in this unit, copied from the project's `standards/conventions.md` and the stack profile. A block states a row only when its answer differs from this list. Keep it to what really is the same everywhere.
+> **Guide.** What holds for every surface and endpoint in this unit and is the unit's own: never what the stack's build reference or the project's conventions already say, which the build reads itself. A block states a row only when its answer differs from this list. Keep it to what really is the same everywhere in this unit; a row with nothing of the unit's own is removed.
 
 | Where | Standard |
 |---|---|
-| Every page | [Who can't open it sees …; no header actions, notices or tabs unless the block lists them] |
+| Every page | [What this unit's pages share: who can't open them sees …; no header actions, notices or tabs unless the block lists them] |
 | Every form | [Submit disabled while sending; how a validation response shows; hints bare unless stated] |
-| Every endpoint | [Path prefix; where controllers live; tenancy; the standard error responses; idempotency rule] |
+| Every endpoint | [What this unit's endpoints share: the module and its controller, the actions' prefix, which take an idempotency key] |
 | Every read | [No audit, events or emails; a repeat returns the same] |
 | Every module block | [The module's kind, layer and folder, when the unit has one main module] |
 
@@ -244,7 +245,7 @@ Not applicable: [concerns, comma-separated].
 
 ### B03.1.1 [Short title]
 
-> **Guide.** Seven lines, then the blocks this checkpoint needs, in this order: screen blocks in the order a person meets them, data, endpoints, module, migration, then any other block (email, money command, approval, import, job, document, report, public link, cross-tenant). Each block states only what differs from A0. Finish with tests and the developer's check.
+> **Guide.** Seven lines, then the blocks this checkpoint needs, in this order: screen blocks in the order a person meets them, data, endpoints, module, migration, then any other block (email, money command, approval, import, job, document, report, public link, cross-tenant). Each block states only what differs from A0, and names by ID the patterns, contract rules and design rules it follows (`PAT-NNN`, "Rule N", `DR-NNN`): the brief prints those lines for the build. Finish with tests and the developer's check.
 >
 > **Size** is the estimate of changed lines by repository, not counting tests, generated files and migrations; past about 600, the checkpoint is split, or the header's Length line says why not. **Follows** names one existing file on the main line the code takes its shape from, or "none" for the first of its kind. **Artboards** names the exact titles each surface is built to and compared with in source; manual testing builds its state cases from it.
 
@@ -317,7 +318,7 @@ Not applicable: [concerns, comma-separated].
 |---|---|---|
 | [Checkpoint] | [Finding] | [Unit or document] |
 
-**Plan checks:** [Passed, version, date. Run by `/plan-unit`; the list is in the command]
+**Plan checks:** [Passed, version, date. Run by `/plan-unit`; the list is in the skill]
 
 ---
 
@@ -479,6 +480,7 @@ Indexes: [each, and the query it serves].
 **Built block** (added by `/build-increment`, at most ten lines)
 
 **Built B03.1.1** ([date], [time taken]): [result in one sentence]
+- Size: [API ~N, web ~N changed lines] (estimated [API ~N, web ~N]), counted as the estimate is
 - Files: [by area]
 - Decided myself: [one line per item with its reason, at most five; more summed in one line ("and 4 naming choices"), details in the commit message; or "none"]
 - Differences from the plan: [the plan changes only (a block corrected, an A14 or A12 entry), or "none"]

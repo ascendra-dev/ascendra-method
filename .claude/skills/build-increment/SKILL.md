@@ -66,12 +66,11 @@ On any failure, show the message and wait.
 Record the start time now; it goes in the Built block. Read, in this order, and nothing a step below doesn't name:
 
 1. `projects/{CODE}/CLAUDE.md`: project rules, its stack profile, its row for `/build-increment`, the test runner's command in each code repository, and the Known failures table.
-2. **The plan, in parts:** the header, Part A in full (A0 to A14), the checkpoint's section, the increment's heading (its Go line), B0, the Built blocks of the increment's earlier checkpoints, C2 and C3. **The checkpoint's blocks are binding, and so is Part A.**
-3. `standards/conventions.md`, in full, and the entries of `standards/patterns.md` the blocks name.
-4. **When the checkpoint copies or changes a shared module:** the log of changes to copied code that Architecture §2 names, so no changed copy is copied again, and the stack profile's `commons.md`.
-5. **For a checkpoint with endpoints:** the rules of the stack profile's `api-contract.md` its blocks cite ("Rule 8"); the plan's A0 carries the standard behaviour.
-6. **For a checkpoint with screens:** each artboard its Artboards line names, from its source, found by its exact title as the design runbook (`runbooks/design.md`) says; the sections of `experience/design-rules.md` for the parts they use; the stack profile's `ui/usage-rules.md` and `ui/code-style.md`; the UI library's own reference docs, and its showcase only to find a specific pattern.
-7. **The code it builds on:** the file its Follows line names, first; the files the earlier Built blocks list; the modules and screens it changes.
+2. **The brief:** `python3 scripts/brief.py {CODE} {ID}`, read once (MD-008). It prints the plan's parts (the header, Part A without A1 and the Why columns, the checkpoint's section, the increment's Go line, B0, the earlier Built blocks of the increment, C2 and C3) and the standards they cite: the patterns' rows, the contract rules, the design rules; with the conventions' Everywhere section and their section, and the build reference's, for each repository the checkpoint's Size line names. **The checkpoint's blocks are binding, and so is Part A.** If it ends with "not found", read those same parts of the plan and those standards one by one instead, and say so in the Built block.
+3. **When the checkpoint adds a module:** the conventions' modules section for its repository (`API: modules`).
+4. **When the checkpoint copies or changes a shared module:** the log of changes to copied code that Architecture §2 names, so no changed copy is copied again, and the build reference's Shared modules section.
+5. **For a checkpoint with screens:** each artboard its Artboards line names, from its source, found by its exact title as the design runbook (`runbooks/design.md`) says; the stack profile's `ui/usage-rules.md`; the UI library's generated docs only to find a component, its props in the project's copy of the library, and its showcase only to find a specific pattern.
+6. **The code it builds on:** the file its Follows line names, first; the files the earlier Built blocks list; the modules and screens it changes.
 
 Don't read the sources, Requirements, the Charter, the screen map or the decision log. The plan carries what they decided; anything the build needs that isn't in the plan is a plan gap (Step 4).
 
@@ -119,11 +118,11 @@ Build what the checkpoint's blocks say, and nothing more.
 - **The plan's words are the specification:** text, IDs, rule codes, messages, types and query keys exactly as written.
 - **Follows:** the code takes the shape of the file the checkpoint's Follows line names, where the blocks don't say otherwise.
 - **IDs in code:** each surface's root carries its surface ID as its test ID; a client function is named after its action, a query key after its query ID; each rule's refusal uses its code; tests are named as the plan names them.
-- **Folders:** every file in the folder of the module that owns it, by Architecture §3 and the plan's module block. A new module is registered in the project's boundary check with its kind, layer and table prefixes.
-- **Effects** travel as A9 and Architecture §4 say: no module calls audit or notification directly; what must commit with the change happens inside the transaction; what follows it is sent after the commit.
+- **Folders:** every file in the folder of the module that owns it, by the plan's module block, shaped as the conventions' modules section says. A new module is registered in the project's boundary check with its role, layer, table prefixes and the group it leads.
+- **Effects** travel as A9 and the conventions say: no module calls audit or notification directly; what must commit with the change happens inside the transaction; what follows it is sent after the commit.
 - **This checkpoint only.** Code for a later checkpoint isn't written now, even when it's obvious. If this one can't work without it, stop and ask.
 - **Stay within Part A:** modules, calls between them, tables and patterns as Part A decides. If the checkpoint can't be built that way, stop and propose the plan change.
-- **Copied shared code:** copy a module only as the stack profile says, only the parts named. A change to a copy is the smallest that works, logged in the log of changes to copied code that Architecture §2 names. Never copy again a module the log lists.
+- **Shared modules:** take a module only as the build reference's Shared modules section and Architecture §2 say, only the parts named. A change to a copy is the smallest that works, logged in the log of changes to copied code that Architecture §2 names. Never copy again a module the log lists.
 - **Screens:** build each surface from the artboard source its Artboards line names and the plan's text: its composition, text and states, with the real API in place of sample data. A library part used in the artboard is used here, whole, at its defaults. A part the plan extracts is built once, where A11 says. A link to a screen not built yet is left out. A deferred part shows exactly what A2 says. Errors show as A0 and the response tables say.
 - **Seed:** A10's records for this checkpoint, through the modules' contracts, never by inserting rows.
 - **Small choices** the plan doesn't state and no reviewer would question (a private helper's name, a file split) are yours; they go in the commit message, not the Built block. A gap found while building is sorted as Step 4 says: decided and listed, or asked before going on.
@@ -177,6 +176,7 @@ Record the end time. In the plan:
 
 1. under the checkpoint, its Built block, at most ten lines, as the template gives:
    - the result in one sentence, with the date and time taken;
+   - **Size:** the changed lines by repository, counted as the estimate is (no tests, generated files or migrations), beside the estimate;
    - files, by area;
    - **Decided myself:** one line per item with its reason, at most five; more are summed in one line ("and 4 naming choices"), with their details in the commit message; or "none";
    - **Differences from the plan:** only the plan changes (a block corrected, an A14 or A12 entry), or "none";

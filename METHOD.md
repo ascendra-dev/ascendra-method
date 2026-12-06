@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.8 |
+| Version | 1.9 |
 | Date | 2026-12-06 |
 | Status | Agreed by the PO, 2026-12-06 |
 
@@ -134,7 +134,7 @@ Every project holds the same artifacts. Each has one job.
 | **Charter** | Why the milestone exists, for whom, how it earns; scope as one capability table (capability, Core / Standard / Advanced definition, target, stage, deferred to); the quality floor every capability meets; stages and their exit gates; what is deliberately not built yet; risks | Living, changed only by PO decision |
 | **Requirements** | Language and glossary; actors and their limits; for each domain area: purpose, what it owns and doesn't, capabilities, lifecycles, rules, validations, controls; experiences per workspace and output; variations; scenarios; acceptance tests; open questions. Every item has an ID and a status (Proposed, Approved, Deferred) | Living |
 | **Architecture** | Shape and deployment; foundations reused and their readiness (each with status and evidence); modules and their packaging; module interactions and consistency (which calls share a transaction, which effects follow as events); integration contracts; data, privacy, tenancy, security; performance and extraction; seams for later milestones with their fitness tests; what is deliberately not decided yet | Living |
-| **Standards** | The project's own standards, beside its stack profile's: **conventions** (how code is written in this project, and its deviations from the profile) and **patterns** (settled reusable recipes, screen or full stack) | Living |
+| **Standards** | The project's own standards, beside its stack profile's: **conventions** (how code is written in this project, and its deviations from the profile; where the code has a module structure, its shape) and **patterns** (settled reusable recipes, screen or full stack) | Living |
 | **Experience** | The **screen map** (workspaces and outputs, navigation per role, every screen, design groups in dependency order, parked options); the **design rules** (every settled rule for how screens look and behave, once); the **sample data** every design uses; the designs; the design system | Living; after approval, changed only by decision |
 | **Delivery** | The build index: units in build order, each with its status, and the coverage of every capability by a unit; one build plan per unit | Index living; a plan is living until its close, then frozen |
 
@@ -350,7 +350,7 @@ A one-person project edits documents directly.
 | Level | Holds | Lives in |
 |---|---|---|
 | **Method** | No technology. The shape of each artifact | This repository: this document and the templates |
-| **Stack profile** | Standards shared by every project on the same technology: UI library usage, API contract, layering, validation messages, shared-module adoption | `stacks/{name}/` in this repository. A project names its profile in its `CLAUDE.md`. A library's own reference documents are linked from the profile, never copied; usage rules learned while building with it live in the profile |
+| **Stack profile** | Standards shared by every project on the same technology, in two documents a build reads: a **build reference** (the API contract, the screens' rules, shared-module adoption, validation messages) and the UI library's **usage rules** | `stacks/{name}/` in this repository. A project names its profile in its `CLAUDE.md`. A library's own reference documents are linked from the profile, never copied; usage rules learned while building with it live in the profile |
 | **Project** | This project's own choices and deviations | `standards/`: conventions and patterns |
 
 A project convention that proves itself in a second project is promoted to the stack profile, by a method decision.
@@ -406,7 +406,7 @@ Only commands proven in real work, or clearly needed (principle 9). A command li
 | `/split-blueprint` | Definition | Splits an approved Blueprint into Charter, Requirements and Architecture, with the disposition table |
 | `/map-screens` | Design | Writes or revises the screen map: workspaces and outputs, navigation, every screen, design groups in dependency order, coverage, parked options (section 7.1) |
 | `/design-group` | Design | Designs one group or part: reads, flow note, concepts, draw, check, review, record (section 7.2) |
-| `/plan-unit` | Delivery | Writes one unit's build plan (today `/plan-build-group`) |
+| `/plan-unit` | Delivery | A skill, run only when the PO types it. Writes one unit's build plan, citing the standards by ID |
 | `/build-increment` | Delivery | A skill, run only when the PO types it. Builds an increment's next checkpoint, verified, recorded and committed, one per session; or the close with its promotion |
 | `/sync-worklogs` | Delivery | Applies every worklog entry, in worklog mode |
 
@@ -431,3 +431,4 @@ Writing the Blueprint is done with the AI, guided by its template and `guides/`,
 | 1.6 | 2026-11-27 | MD-004: manual testing, a separate activity nothing reads (§8.5); terms Test case, Registry, Round, Issue; Testing under Operations; `delivery/testing/`; testing's files outside the hold |
 | 1.7 | 2026-11-28 | MD-005: `/build-chunk` runs the unit's tests after each checkpoint, and every suite once, in the background, at a chunk's last checkpoint |
 | 1.8 | 2026-12-06 | MD-006, Phases 0 and 1: chunk becomes Increment; `/build-chunk` becomes the skill `/build-increment`, one checkpoint per session; tests by scope with a test runner and known failures; Built blocks in ten lines; design parity in source and the Artboards line; the plan estimates each checkpoint's size and names a file it follows; `scripts/session-cost.py` |
+| 1.9 | 2026-12-06 | MD-008: two layers of standards; the stack profile's build reference and usage rules; the project's conventions include its module shape; `/plan-unit` becomes a skill; plans cite the standards by ID and the brief takes what they cite |

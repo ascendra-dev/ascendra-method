@@ -36,7 +36,7 @@ After the PO confirms the deploy:
    - A business rule clarified, corrected or first settled → `requirements/requirements.md`, with a new `RULE` (or `VAL`) where it had none.
    - An architecture decision, a module, an event, a consistency row → `architecture/architecture.md`.
    - A foundation proved or found wanting → Architecture §2.
-   - A convention → `standards/conventions.md`; a pattern extracted → `standards/patterns.md`, its status `Exists`, with where it lives.
+   - A convention → `standards/conventions.md`, in the section of the repository it belongs to (a change to a module's shape, in its modules section); a pattern extracted → `standards/patterns.md`, its status `Exists`, "Lives in" its folder and main export. The change logs of these two keep only their latest row.
    - A design change → the screen map, design rules or sample data.
    - Capabilities delivered → `delivery/index.md` coverage rows set to Built.
 2. **Findings:** each C3 row aimed at a later unit is checked to be in that unit's plan or the build index.

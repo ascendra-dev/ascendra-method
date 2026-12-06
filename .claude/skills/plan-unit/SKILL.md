@@ -1,10 +1,17 @@
+---
+name: plan-unit
+description: Plans one unit's build and writes it as one living plan from the unit template, every decision taken with its reasons, the checkpoints sized and cut. Stops for the PO only on design changes, implied content and product questions. One unit per session.
+argument-hint: "{CODE} {UNIT, e.g. G03 or B-SPINE}"
+disable-model-invocation: true
+---
+
 # Plan Unit
 
 Plans the build of one unit (usually one approved design group) and writes it as one living document, `projects/{CODE}/delivery/units/b{UU}-{slug}.md`, from `projects/TEMPLATE/delivery/units/unit.template.md` (METHOD.md section 8.2). The plan holds every implementation decision and the build order, for the PO, the developer and the AI that builds it. `/build-increment` builds it one checkpoint per session.
 
 The command takes every decision itself and writes each as question, answer and why, so the reviewers check decisions instead of filling gaps. It stops for the PO only on a change to the approved design, content for something the design implies but doesn't draw, and a product question the documents don't answer. It writes no code.
 
-It is the only delivery step that reads the wider documents. Everything the build needs is copied into the plan (principle 7), so `/build-increment` reads the plan and the code. Plans are written two or three units ahead, in build order, each reviewed before the next is planned; planning several in one session shares the common reads.
+It is the only delivery step that reads the wider documents. Everything the build needs is copied into the plan (principle 7), except the standards, which the plan cites by ID and `/build-increment` reads through the brief (MD-008). Plans are written two or three units ahead, in build order, each reviewed before the next is planned, one unit per session: the PO clears the session and runs the command again for the next.
 
 In worklog mode (METHOD.md section 10), the new plan is written directly, since it is a new Draft file; every other change (the build index, the decision log, another plan) is an entry in the planner's own worklog, unless the planner holds the hold.
 
@@ -55,25 +62,25 @@ On any failure, show the message and wait.
 Read in this order. Where the project's `CLAUDE.md` names a different path or a narrower part, the project wins. Read parts wherever this list says so: a document read in full costs attention for little the unit uses. Note what you read, by name, for the plan's Sources line.
 
 **Method and template**
-1. `projects/TEMPLATE/delivery/units/unit.template.md`, in full: the structure, every guide, the block library.
-2. The stack profile's `README.md`, in full: its "considered for every unit" rows and the standard behaviour a plan copies.
+1. `projects/TEMPLATE/delivery/units/unit.template.md`, up to its Block library heading: the structure and every guide. The block library is read at Step 5's Part B, when blocks are chosen.
+2. The stack profile's `README.md`: its "considered for every unit" rows.
 
 **The project**
 3. `projects/{CODE}/CLAUDE.md`: project rules, sources, and its row for `/plan-unit`.
 4. `STATUS.md`: what is in progress now.
 5. `delivery/index.md`: the build order, this unit's row, what it carries from other groups, coverage.
 6. `experience/screen-map.md`, in parts: the unit's group section, the groups table (depends on, size, parts), navigation, and coverage rows for the unit's capabilities.
-7. `experience/design-rules.md`, in full: every rule the screens follow.
+7. `experience/design-rules.md`, by section: its header, §1 (principles) and §7 (words) always; §2 to §6 and §8 to §10 only when the unit has what each covers (pages, the shell, lists and records, forms and overlays, statuses and figures, outputs, responsive behaviour, the library's gaps), and from §6 only its records' rows. A unit with no screens reads none.
 8. `experience/sample-data.md`, in parts: the moment, the customers, the people and the records the group's artboards show.
 9. **The group's artboards**, in full, found as the design runbook (`runbooks/design.md`) says: every surface's parts, states, text and sample values. Quote each artboard by its exact title, `SCR-NNN Screen name · state`. If the group's artboards don't carry that form, stop and ask the PO to retitle them first.
 10. `requirements/requirements.md`, in parts: the language in full (binding); the domain areas for this unit's records (capabilities, lifecycles, rules, validations); rules across areas; the variations, scenarios and acceptance rows naming its records; its open questions.
 11. `charter/charter.md`, in parts: the unit's capability rows (target, stage) and the quality floor.
 12. `architecture/architecture.md`, in parts: §1 (shape), §3 (modules, kinds, layers, folders: the only source of module names and file paths), §4 (each command's consistency row), §6 (data, tenancy, security) and §10 (not decided yet); §2, §5, §7, §8 and §9 only where the unit touches a foundation, an integration, an event, scale or a seam.
 13. `standards/conventions.md` and `standards/patterns.md`, in full.
-14. `decisions.md`, in parts: every decision naming this group, its screens, its records or its modules. A decision wins over an older document text it changed; if it seems to contradict a current document, say so in Step 7 rather than choose.
+14. `decisions.md`, in parts, as current truth: only the entries newer than the current documents' last change (the decision each one's Version row names: Requirements, Architecture, conventions, patterns, the screen map, design rules), and the entries whose only home is the log (their Changed column names no document), each naming this group, its screens, its records or its modules. A promoted decision is read where it lives now. A decision wins over an older document text it changed; if it seems to contradict a current document, say so in Step 7 rather than choose.
 15. **Earlier plans** in `delivery/units/`, in parts: the header, A0, A2's surface table, A4, A6, A7, A11 and C3. They say what exists, which IDs are taken, and what was moved into this unit. Closed plans: C3 only, unless a row names this unit.
 16. **In worklog mode:** every worklog's unapplied entries on any document above. With the documents, they are the current state; note which entries the plan relies on.
-17. **The stack profile**, in full: `api-contract.md`, `validation-messages.md`, `ui/usage-rules.md` (a unit with screens), `commons.md` (a unit that adopts or changes a shared module).
+17. **The stack profile:** `build-reference.md` in full; `ui/usage-rules.md` for a unit with screens.
 18. **Sources** (`sources/`): only where the project's `CLAUDE.md` maps a part to this command, or a current document cites one for a fact the unit needs. Never the Blueprint in full.
 
 Then look at the code in each repository Architecture §1 names, **on its main line**: its latest commit, the modules and tables that exist, endpoints, screens, shared parts already extracted, the seed. Record what already exists in the unit's scope. Unmerged branches are reference only; lift code from one only as a decision, listed in A13.
@@ -99,10 +106,10 @@ Take every decision, in the order a reviewer meets them. A fact goes into its ta
 
 **Part A, once for the unit**
 
-1. **Standard behaviour (A0):** from the stack profile's standard behaviour and `standards/conventions.md`, what holds for every page, form, endpoint, read and module block in this unit.
+1. **Standard behaviour (A0):** what holds for every page, form, endpoint, read and module block in this unit and is the unit's own. Never what the build reference or the conventions already say: the build reads those itself.
 2. **Considered for every unit (A1):** answer the method's list and the stack profile's rows. Keep the ones that apply.
 3. **Scope (A2):** what is built, deferred (only when it needs an outside setup that isn't ready, work the build index places later, or a unit not yet built) and implied. A designed surface is built whole; only the part later work feeds is deferred, showing its true current state, or disabled with its reason, or hidden (a whole page or navigation item only). Name the seam and its honest default.
-4. **Rules (A3):** every rule, its code (`RECORD_CONDITION`), its statement, every layer that enforces it, and its source: the `RULE` or `VAL` in Requirements, or the plan decision when no business rule is behind it. A business rule the unit settles for the first time gets a C2 promotion row. Field validation messages follow the stack profile's message rules.
+4. **Rules (A3):** every rule, its code (`RECORD_CONDITION`), its statement, every layer that enforces it, and its source: the `RULE` or `VAL` in Requirements, or the plan decision when no business rule is behind it. A business rule the unit settles for the first time gets a C2 promotion row. Field validation messages follow the build reference's rules for them.
 5. **Actions and roles (A4).**
 6. **Lifecycle and allowed actions (A5):** the server computes allowed actions and reasons and sends them with each record; the screen only shows them.
 7. **Modules (A6):** every module touched, by its Architecture name, kinds, layer and folder. A module Architecture lacks is a decision and a C2 row. Every call between modules is a direct call allowed by the layers, a critical event, an after-commit event or a registration, as Architecture §4 says.
@@ -116,7 +123,9 @@ Take every decision, in the order a reviewer meets them. A fact goes into its ta
 
 **Part B, per surface, from the surface down**
 
-15. **Each surface:** its block from the library, stating only what differs from A0. A list is small (loaded whole; state its limit) or large (served in pages; every saved query, filter and server line). Every response a form or dialog handles, except those A0 covers, with exact text, where it shows and what refreshes. A screen reads only what the error contract allows.
+Read the template's block library now.
+
+15. **Each surface:** its block from the library, stating only what differs from A0, naming by ID the patterns, contract rules and design rules it follows (`PAT-NNN`, "Rule N", `DR-NNN`). A list is small (loaded whole; state its limit) or large (served in pages; every saved query, filter and server line). Every response a form or dialog handles, except those A0 covers, with exact text, where it shows and what refreshes. A screen reads only what the error contract allows.
 16. **Data:** every list a page shows has its own query, even one returning fixed values today. Per page, one combined query or parallel ones (parallel when the surfaces make sense apart). Query keys and client functions are named from the query and action IDs; files sit in the owning module's folder.
 17. **Endpoints, module, migrations, and any other block** (email, money command, approval, import, job, document, report, public page, cross-tenant). Endpoint blocks point to A9 for effects.
 
@@ -153,9 +162,9 @@ Before asking the PO anything, run the plan checks below against the decisions a
 - C2: every rule, pattern, convention, sample record, module or foundation first settled here has a promotion row.
 
 *Writing (METHOD.md section 8.2)*
-- Complete in itself: no fact given only as a link or a stamp; no "TBD", "to be decided" or "the builder decides".
+- Complete in itself: no fact given only as a link or a stamp, except the standards cited by ID; no "TBD", "to be decided" or "the builder decides".
 - One fact, one place: effects only in A9; screen text only in its block (A12 says what differs and why); artboard titles only in A2 and the Artboards lines; a rule's statement only in A3.
-- Defaults once: no block row repeats A0.
+- Defaults once: no block row repeats A0, and A0 repeats nothing the build reference or the conventions say.
 - Small blocks are sentences.
 - Names and IDs: artboards by exact title; a repeat's answer says what happens, then the key or "no key"; client functions and query keys carry their action or query ID; every file path is inside its module's folder; roles, not people, except seed data.
 - The header's Sources and Versions are one line each; no checklist or working notes are left in the plan.
