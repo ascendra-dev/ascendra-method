@@ -1,6 +1,6 @@
 # Worklog: [Person]
 
-> **Guide.** Log (METHOD.md section 6), used only in worklog mode (section 10), when two or more people work on one project at once. Each person writes only their own worklog. Current documents (the decision log, the build index, approved plans, the design, Requirements, Architecture) change only through `/sync-worklogs`, which the PO runs at each chunk's acceptance, or by whoever holds the hold (`worklogs/hold.md`). The sync applies the entries and empties this file.
+> **Guide.** Log (METHOD.md section 6), used only in worklog mode (section 10), when two or more people work on one project at once. Each person writes only their own worklog. Current documents (the decision log, the build index, approved plans, the design, Requirements, Architecture) change only through `/sync-worklogs`, which the PO runs at each increment's acceptance, or by whoever holds the hold (`worklogs/hold.md`). The sync applies the entries and empties this file.
 >
 > **Writing:** append one entry per change, at the end of Entries. Never edit another person's worklog or a current document. Take the next ID from the header and raise Next ID. "Based on" names the version and commit of the target you read, so the sync can tell if it moved since. An entry that changes what another person is building right now is marked Urgent: tell them, and ask the PO for an early sync.
 >
@@ -26,7 +26,7 @@
 > |---|---|---|
 > | **Decision** | A choice with a real alternative | Question, Answer, Why (naming the alternative rejected) |
 > | **Built** | A checkpoint built | The Built block exactly as it goes into the plan, and `Planned → Built` |
-> | **Status** | A plan approved, a chunk accepted, a unit closed | From, to, on whose say-so |
+> | **Status** | A plan approved, an increment's go, an increment accepted, a unit closed | From, to, on whose say-so |
 > | **Change** | Any other edit to a current document | The exact text to replace and the new text, or the text to add and where |
 > | **Finding** | Something a later unit must act on | What, and where it goes |
 > | **New file** | A file a current document should list | The path, and the rows to add to which index |
@@ -42,7 +42,7 @@
 | Target | [Document › section, or "new"] |
 | Based on | [Target version and project commit read] |
 | Summary | [One line] |
-| Refs | [Code commits, entry IDs it depends on, the checkpoint or chunk] |
+| Refs | [Code commits, entry IDs it depends on, the checkpoint or increment] |
 | Affects | [Work in progress it may change, or "none"] |
 
 [Body, by kind]

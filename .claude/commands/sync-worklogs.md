@@ -2,7 +2,7 @@
 
 Brings every person's worklog into the project's current documents in one session, for a project in worklog mode (METHOD.md section 10), where two or more people work at once and each writes only their own `worklogs/{name}.md`. It reads every unapplied entry, finds what clashes (the same section edited twice, two answers to one question, a decision that undoes someone's built work, an entry written against a document that has since moved), puts every conflict to the PO at once with a recommendation, then applies everything: decisions into the decision log as `DEC` entries, Built blocks and statuses into plans, changes, findings and new files into their documents, the build index recounted and the status page rewritten.
 
-Run it at each chunk's acceptance, and early for any entry marked Urgent. Only the PO runs it to apply; anyone may run it as `check`, which reports and writes nothing. It commits nothing: it proposes the commit, and after it is pushed every person pulls before writing again.
+Run it at each increment's acceptance, and early for any entry marked Urgent. Only the PO runs it to apply; anyone may run it as `check`, which reports and writes nothing. It commits nothing: it proposes the commit, and after it is pushed every person pulls before writing again.
 
 ---
 
@@ -86,7 +86,7 @@ In one message: every conflict, every entry needing the PO, every entry going ba
 > "Sync of {CODE}: {N} entries from {people}.
 >
 > **Conflicts**
-> 1. [Z-3 and A-5, `delivery/units/b03-staff-and-roles.md` › A14: Z-3 answers '…', A-5 answers '…'. B03.1.2 is built on A-5.] My recommendation: [keep A-5; Z-3 becomes a Change for the next chunk].
+> 1. [Z-3 and A-5, `delivery/units/b03-staff-and-roles.md` › A14: Z-3 answers '…', A-5 answers '…'. B03.1.2 is built on A-5.] My recommendation: [keep A-5; Z-3 becomes a Change for the next increment].
 >
 > **Needs your decision**
 > 2. [A-7 changes the approved plan's B03.2.2 form: …] My recommendation: [approve].
@@ -123,7 +123,7 @@ In this order, so each step can refer to what earlier ones wrote:
 1. **Decisions:** in worklog order, oldest first across people, from the log's next `DEC` number, each in the log's two-line form, "By" naming the person and the provisional ID ("the developer, A-14, through the sync"). Keep the map of provisional IDs to `DEC` numbers.
 2. **Rewrite references:** in every entry still to apply, each provisional ID becomes its `DEC`.
 3. **New files:** each added to the index it names.
-4. **Status:** plans approved, chunks accepted, units closed, in each document's own place (a plan's header and B0, the build index).
+4. **Status:** plans approved, increments' go, increments accepted, units closed, in each document's own place (a plan's header and B0, the build index).
 5. **Built:** each Built block directly above its checkpoint's Status line, set to Built, in checkpoint order.
 6. **Changes:** each exact edit, in place. A change to an approved plan adds one line to its header's Versions, with the reason in A14 or A12. A change to another current document adds a row to its change log naming the `DEC`.
 7. **Findings:** into the target unit's C3, or the document named.
@@ -161,7 +161,7 @@ Documents:     {each document changed}
 Worklogs:      emptied of {N}; {N} kept
 ─────────────────────────────────────────
 Next: commit and push, then every person pulls. The next sync is at
-the next chunk's acceptance, or sooner for an Urgent entry.
+the next increment's acceptance, or sooner for an Urgent entry.
 ```
 
 In `check` mode, "Applied" reads "Would apply", "Documents" lists what would change, and nothing is written.

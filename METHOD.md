@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.7 |
-| Date | 2026-11-27 |
-| Status | Agreed by the PO, 2026-11-27 |
+| Version | 1.8 |
+| Date | 2026-12-06 |
+| Status | Agreed by the PO, 2026-12-06 |
 
 A method for one product owner and an AI to take a product from an idea to production, with full control over every decision. It works for any domain and any business. Examples in this document come from a fee collection product and are illustrations only.
 
@@ -29,7 +29,7 @@ A method for one product owner and an AI to take a product from an idea to produ
 
 | Role | Does | Decides |
 |---|---|---|
-| **PO** (product owner) | Directs, reviews every artifact, accepts each chunk, closes each unit | Scope, requirements, design, every decision the AI may not take alone |
+| **PO** (product owner) | Directs, reviews every artifact, accepts each increment, closes each unit | Scope, requirements, design, every decision the AI may not take alone |
 | **Developer** | Reviews plans and each checkpoint's code, runs the manual checks | Implementation detail within an approved plan, raised as findings when it matters |
 | **AI** | Researches, drafts, plans, builds, tests, records | Everything it can justify from approved artifacts, written down with its reason; stops for the PO on anything else |
 
@@ -46,7 +46,7 @@ Five phases. Each ends at a PO gate.
 | 1 | **Direction** | Research, Roadmap | PO accepts the direction |
 | 2 | **Definition** | Blueprint, then Charter, Requirements, Architecture baseline | PO approves the Blueprint; the split is reviewed |
 | 3 | **Design** | Experience: screen map with design groups in dependency order, then each group designed | PO approves the screen map, then each design group |
-| 4 | **Delivery** | Build index, then for each unit: build plan, chunks, checkpoints, close | PO and developer approve each plan; PO accepts each chunk and closes each unit |
+| 4 | **Delivery** | Build index, then for each unit: build plan, increments, checkpoints, close | PO and developer approve each plan; PO accepts each increment and closes each unit |
 | 5 | **Release** | Each stage released when its exit gates pass | PO confirms the Charter's exit gates |
 
 **Direction** spans milestones: the Roadmap says where the product family is going, which milestones, in what order, and what each must prepare for the next. It changes only when direction changes.
@@ -55,7 +55,7 @@ Five phases. Each ends at a PO gate.
 
 **Design** starts with the screen map: every screen of the milestone, grouped into design groups in dependency order. That order is the first draft of the build order. Each group is then designed in full, at final detail, and approved (section 7). Design is where requirements meet reality: a gap or a contradiction found while drawing is decided by the PO and corrected in Requirements.
 
-**Delivery** follows the build index. Each unit is planned, approved, built checkpoint by checkpoint, accepted chunk by chunk, and closed (section 8).
+**Delivery** follows the build index. Each unit is planned, approved, built checkpoint by checkpoint, accepted increment by increment, and closed (section 8).
 
 **Release** is by stage. A milestone may be released in stages, each a commercial commitment with exit gates in the Charter.
 
@@ -90,8 +90,8 @@ Agreed with the PO, 2026-11-25. One meaning per word.
 | **Artboard** | One drawn state of one screen, titled `SCR-NNN Screen name · state` | — |
 | **Design rule** | A settled rule for how screens look and behave, kept once in the design rules | `DR-001` |
 | **Unit** | What is planned and built as one: usually one design group; sometimes part of one, or a named unit with no screens (a money spine, a security unit). Parts of another group a unit carries stay inside it, and the build index says so. Build order lives in the build index, never in the ID | `B03` builds `G03`; `B08a`, `B08b` split a group; `B-SPINE` has no group |
-| **Build plan** | One unit's plan: its decisions, then its chunks and checkpoints | file `delivery/units/b03-{slug}.md` |
-| **Chunk** | A capability a named role can use, demonstrated in one sentence. One pull request into the unit's branch, merged by its builder once CI passes; the PO accepts it before the unit merges. Only the PO merges the unit's branch into the main line, once, at the close | `B03.1`, `B-SPINE.1` |
+| **Build plan** | One unit's plan: its decisions, then its increments and checkpoints | file `delivery/units/b03-{slug}.md` |
+| **Increment** | A capability a named role can use, demonstrated in one sentence. Built one checkpoint per session. One pull request into the unit's branch, merged by its builder once CI passes; the PO accepts it before the unit merges. Only the PO merges the unit's branch into the main line, once, at the close. Called a chunk before MD-006; frozen plans keep that word | `B03.1`, `B-SPINE.1` |
 | **Checkpoint** | One behaviour a reviewer can see work, from the screen down to the database, with its tests. One commit | `B03.1.1`, `B-SPINE.1.2` |
 | **Close** | The unit's last step: final checks, promotion (section 8.4), sign-off | `B03.X`, `B-SPINE.X` |
 | **Surface** | A page, form, sheet, dialog, menu, table, card or email that a build plan names and builds | `page.staff.list`, `form.staff.invite` |
@@ -198,7 +198,7 @@ The split is reviewed by its disposition table: every Blueprint section, and whe
 | Decision log entry | Two lines |
 | Worklog entry | Its fixed fields, no narrative |
 | Build plan | No fixed limit: as short as its decisions allow, complete in itself, with each fact once (section 8.2). A part that runs long states why in the plan's header |
-| Checkpoint | About 600 changed lines of code, not counting tests, generated files and migrations. A larger one is split by surface or action, never by layer |
+| Checkpoint | About 600 changed lines of code, not counting tests, generated files and migrations, estimated per repository in the plan (its Size line). A larger one is split in the plan, by surface or action, never by layer |
 
 ---
 
@@ -261,13 +261,13 @@ The AI writes the build plan from the approved design and the current Requiremen
 The plan has three parts:
 
 - **The unit:** standard behaviour, scope, rules, actions and roles, lifecycles, modules, data, settings, effects of each command, seed data, patterns used, differences from the design, decisions.
-- **The checkpoints:** grouped into chunks, in build order. Each checkpoint names what it builds, the rules it enforces, the blocks for each surface, its tests and the developer's check. Each chunk has the PO's acceptance steps.
+- **The checkpoints:** grouped into increments, in build order. Each checkpoint names what it builds, the rules it enforces, its estimated size, one existing file its code follows, the blocks for each surface, the artboards it is built to, its tests and the developer's check. Each increment has the PO's acceptance steps.
 - **The close:** final checks, proposed changes for other documents' owners, findings for later units.
 
 **How a plan is written** (agreed on the B03.2.2 sample, 2026-11-25):
 
 - **Complete in itself.** A reviewer never needs another document to understand a decision; the plan copies what it needs from its sources.
-- **One fact, one place in the plan.** Each command's effects (audit entry, events, emails, what a repeat does, concurrency) live only in the unit's effects table; an endpoint block points to its row. Screen text lives in the block where it shows; the differences table says only what differs and why. Artboard titles appear in the scope table and the checkpoint's parity line.
+- **One fact, one place in the plan.** Each command's effects (audit entry, events, emails, what a repeat does, concurrency) live only in the unit's effects table; an endpoint block points to its row. Screen text lives in the block where it shows; the differences table says only what differs and why. Artboard titles appear in the scope table and the checkpoint's Artboards line.
 - **Defaults stated once.** The unit's standard behaviour lists what holds everywhere (standard error responses, tenancy, the module's folder, buttons disabled while sending, no idempotency key where that's the rule). A block row appears only when its answer differs.
 - **Small blocks are sentences.** A block with two or three facts is a line, not a table.
 - **The planner's working material stays out.** Sources read is one line; the every-unit checklist shows only what applies, with the rest named in one line; the plan checks are run by the command and recorded as one line; version history is one line per version, with reasons in the decision log.
@@ -276,14 +276,20 @@ The PO and the developer approve the plan before building starts. Plans are writ
 
 ### 8.3 Building
 
-One checkpoint at a time, in the plan's order, each verified and committed on its own; the build goes on through the chunk and stops only for the PO, a failure it can't fix within the plan, or the chunk's end. The build reads the plan and the code, not the wider sources: the plan carries everything it needs. A gap the plan leaves is sorted:
+**One checkpoint per session** (MD-006). Each run of the build builds the increment's next checkpoint, verifies, records and commits it, then stops; the session is cleared before the next. Everything a later checkpoint needs is on disk (the plan, the earlier Built blocks, the commits), so nothing is carried in the conversation. The PO gives the increment's go once, at its first checkpoint, and it is recorded in the plan. The build reads the plan and the code, not the wider sources: the plan carries everything it needs. A gap the plan leaves is sorted:
 
 - **Asked:** it changes the design, the scope, Requirements, Architecture, money or security behaviour, or needs a dependency, a secret or a product answer. The PO settles it before it is built.
 - **Decided by the AI:** any other gap with one clear answer in the conventions, patterns, the plan's own decisions or the existing code. The AI decides, builds, and lists it.
 
-Either way the plan is corrected in place. After building: tests pass, and the checkpoint's Built block records what was built, how long it took, what the AI decided itself, differences from the plan and the commit. At the chunk's end one report gives the acceptance steps and every decided item.
+Either way the plan is corrected in place.
 
-At a chunk's end its builder merges the chunk's pull request into the unit's branch once CI passes. The PO accepts the chunk when it suits: reads what the AI decided and the differences from the plan, and runs the acceptance steps on the unit's branch; anything found is a fix branch into it. The chunks of one unit may be shared between people in any order, each chunk starting from the unit's branch after the one before has merged. At the close, once every chunk is accepted and the regression passes, the PO merges the unit's branch into the main line.
+**Tests by scope.** A checkpoint runs the static checks, its new tests, and in each repository it touched the unit's unit and database tests and only the browser tests of the surfaces it touched; never a full browser run. An increment's last checkpoint runs every suite of each repository it touched, once, in the background. Each code repository has one test runner command that runs a scope and prints only counts and failures; the AI fixes every failure of a run in one pass and reruns only those. A failure the project's Known failures table lists is reported in one line, not investigated.
+
+**Design parity in source.** A surface is built from its artboard source and the plan's text and compared in source: the same library parts at their defaults, the same text and states. It is rendered only when a person reports a difference, or when the checkpoint extracts a shared part.
+
+After building: tests pass, and the checkpoint's Built block, at most ten lines, records what was built, how long it took, what the AI decided itself, differences from the plan and the commit. At the increment's last checkpoint one report, assembled from the Built blocks, gives the acceptance steps and every decided item.
+
+At an increment's end its builder merges the increment's pull request into the unit's branch once CI passes. The PO accepts the increment when it suits: reads what the AI decided and the differences from the plan, and runs the acceptance steps on the unit's branch; anything found is a fix branch into it. The increments of one unit may be shared between people in any order, each increment starting from the unit's branch after the one before has merged. At the close, once every increment is accepted and the regression passes, the PO merges the unit's branch into the main line.
 
 ### 8.4 Closing a unit and promotion
 
@@ -307,8 +313,8 @@ Then the plan is frozen and the PO signs off. The next unit reads current truth,
 People test each unit by hand, record results and raise what they notice. It is a separate activity beside the build (MD-004):
 
 - **One way only.** Testing reads the plans, Requirements and the design; no command, template or build step reads testing's files. Testing returns only through existing channels: a bug is a fix branch; a gap or suggestion is a PO decision that corrects a current document (section 9), or a finding for a later unit.
-- **The registry is built from the plan,** never written apart from it, nor edited by hand. Built in full when the plan is approved; rebuilt where the plan changed when a round starts; frozen at the close. Cases come from every part of the plan a person can see: acceptance (flow), design parity (state), rule codes with a screen state (rule), actions and roles (role), lifecycle (lifecycle), what each command causes (effect), developer's checks (check). Its coverage list names every such plan item and its case, so nothing is skipped quietly. The only cases not from the plan are those added for an issue no case covered.
-- **Rounds.** A round's case list is fixed when it starts. Round 1 runs every case in its scope; later rounds run the failed and blocked cases, those touching a surface a fix changed, and those not run; the rest keep their result. A chunk's round ending with no Fail and no open issue is the PO's acceptance of the chunk. The close's regression is a round over every closed unit's cases.
+- **The registry is built from the plan,** never written apart from it, nor edited by hand. Built in full when the plan is approved; rebuilt where the plan changed when a round starts; frozen at the close. Cases come from every part of the plan a person can see: acceptance (flow), each checkpoint's artboards (state), rule codes with a screen state (rule), actions and roles (role), lifecycle (lifecycle), what each command causes (effect), developer's checks (check). Its coverage list names every such plan item and its case, so nothing is skipped quietly. The only cases not from the plan are those added for an issue no case covered.
+- **Rounds.** A round's case list is fixed when it starts. Round 1 runs every case in its scope; later rounds run the failed and blocked cases, those touching a surface a fix changed, and those not run; the rest keep their result. An increment's round ending with no Fail and no open issue is the PO's acceptance of the increment. The close's regression is a round over every closed unit's cases.
 - **Results and triage.** Each tester writes only their own results file: a status per case (not run, pass, fail, blocked, skipped), a note, and feedback (bug, gap, suggestion). After each round the AI proposes an issue for each piece of feedback and the PO settles it: fixed and then verified by a later round, decided (`DEC-NNN`), later (a unit), or won't fix.
 - **A unit closed before testing began** gets a regression baseline: a registry built once from its frozen plan, a first round on the main line, bugs fixed by a small branch into the main line; the plan is never reopened.
 - **Files only.** No database, no API, no report. A local-only page in the product's web app runs the cases and saves the tester's results; how it is built is in the stack profile.
@@ -329,9 +335,9 @@ For a project where two or more people work at once.
 
 - Each person writes only their own worklog, new files they create while those are drafts, and code on their own branches.
 - Every change to a current document is a worklog entry of a fixed kind: Decision, Built, Status, Change, Finding, New file, Question. Each names its target and the version it was written against.
-- The PO applies all entries at each chunk's acceptance (the sync), resolves conflicts, numbers the decisions and empties the worklogs.
+- The PO applies all entries at each increment's acceptance (the sync), resolves conflicts, numbers the decisions and empties the worklogs.
 - **The hold:** whoever holds it edits the current documents directly, for a day working alone or a planning session. The other keeps writing their worklog.
-- **Turns, not overlap:** when people take turns (one builds a chunk, then the other), the hold passes with the chunk and the builder records directly in the plan; there is nothing to sync. Worklogs are written only while work overlaps in time: two chunks at once, or building beside planning (MD-003).
+- **Turns, not overlap:** when people take turns (one builds an increment, then the other), the hold passes with the increment and the builder records directly in the plan; there is nothing to sync. Worklogs are written only while work overlaps in time: two increments at once, or building beside planning (MD-003).
 
 - **Testing's files are outside the hold and the worklogs** (section 8.5): each file has one writer (a tester their own results, triage the registry and issues), so nothing is synced.
 
@@ -359,6 +365,8 @@ ascendra-method/
 ├── README.md            what it is and how to start
 ├── CLAUDE.md            instructions for the AI in this repository
 ├── .claude/commands/    the commands
+├── .claude/skills/      the commands built as skills (section 13)
+├── scripts/             tools for the method itself, such as measuring a session's cost
 ├── guides/              how each phase is done
 ├── stacks/              stack profiles
 ├── decisions/           the method's own decisions
@@ -390,7 +398,7 @@ Code lives in its own repositories, as sibling folders of this one, named in the
 
 ## 13. Commands
 
-Only commands proven in real work, or clearly needed (principle 9).
+Only commands proven in real work, or clearly needed (principle 9). A command lives in `.claude/commands/`; one that reads parts of itself only when needed is a skill in `.claude/skills/`.
 
 | Command | Phase | Does |
 |---|---|---|
@@ -399,7 +407,7 @@ Only commands proven in real work, or clearly needed (principle 9).
 | `/map-screens` | Design | Writes or revises the screen map: workspaces and outputs, navigation, every screen, design groups in dependency order, coverage, parked options (section 7.1) |
 | `/design-group` | Design | Designs one group or part: reads, flow note, concepts, draw, check, review, record (section 7.2) |
 | `/plan-unit` | Delivery | Writes one unit's build plan (today `/plan-build-group`) |
-| `/build-chunk` | Delivery | Builds a chunk one checkpoint at a time, each verified, recorded and committed; or one checkpoint with `--one`; or the close with its promotion |
+| `/build-increment` | Delivery | A skill, run only when the PO types it. Builds an increment's next checkpoint, verified, recorded and committed, one per session; or the close with its promotion |
 | `/sync-worklogs` | Delivery | Applies every worklog entry, in worklog mode |
 
 Writing the Blueprint is done with the AI, guided by its template and `guides/`, not by a command, until a command earns its place. So is manual testing (section 8.5), from `guides/manual-testing.md`.
@@ -422,3 +430,4 @@ Writing the Blueprint is done with the AI, guided by its template and `guides/`,
 | 1.5 | 2026-11-25 | MD-003: `/build-checkpoint` renamed `/build-chunk`; the builder merges a chunk into the unit's branch, the PO accepts it and alone merges the unit into the main line; the hold passes with the chunk when people take turns |
 | 1.6 | 2026-11-27 | MD-004: manual testing, a separate activity nothing reads (§8.5); terms Test case, Registry, Round, Issue; Testing under Operations; `delivery/testing/`; testing's files outside the hold |
 | 1.7 | 2026-11-28 | MD-005: `/build-chunk` runs the unit's tests after each checkpoint, and every suite once, in the background, at a chunk's last checkpoint |
+| 1.8 | 2026-12-06 | MD-006, Phases 0 and 1: chunk becomes Increment; `/build-chunk` becomes the skill `/build-increment`, one checkpoint per session; tests by scope with a test runner and known failures; Built blocks in ten lines; design parity in source and the Artboards line; the plan estimates each checkpoint's size and names a file it follows; `scripts/session-cost.py` |

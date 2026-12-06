@@ -35,6 +35,22 @@ Read `STATUS.md`, then the document the next step names.
 |---|---|
 | [command] | [files and sections] |
 
+## Test runner
+
+> **Guide.** One command per code repository runs the static checks and the tests a scope names, and prints only the counts and each failure's first lines (METHOD.md section 8.3). What it does is in the stack profile; this table names its command in each repository.
+
+| Repository | Command | Scopes |
+|---|---|---|
+| [`../{product}-api`] | [e.g. `pnpm check`] | [e.g. `static`, `unit`, `db`, `browser <spec>`, `all`] |
+
+## Known failures
+
+> **Guide.** Tests known to fail, so a build reports them in one line and doesn't investigate them again. A row is added when a failure is found and its cause is known; it is removed when its fix merges.
+
+| Test | Cause | Entry or issue |
+|---|---|---|
+| [`audit.spec`: what fails] | [The cause, in one line] | [A-94, ISS-001, or the unit that fixes it] |
+
 ## Manual testing
 
 > **Guide.** METHOD.md section 8.5 and `guides/manual-testing.md` hold the rules. Fill this once the first registry is built; until then leave the placeholders. No command reads `delivery/testing/`.

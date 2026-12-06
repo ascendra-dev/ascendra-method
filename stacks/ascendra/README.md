@@ -17,13 +17,30 @@ The library's own documents are read where they live, never copied here.
 
 | File | Holds | Read by |
 |---|---|---|
-| [`api-contract.md`](api-contract.md) | The API's wire rules: error shape (Rule 1), 400 vs 422 (2), success shape (3), lists (4), methods (5), query parameters (6), headers (7), optimistic concurrency (8), exports (9) | `/plan-unit` (A0, endpoint blocks), `/build-chunk` |
+| [`api-contract.md`](api-contract.md) | The API's wire rules: error shape (Rule 1), 400 vs 422 (2), success shape (3), lists (4), methods (5), query parameters (6), headers (7), optimistic concurrency (8), exports (9) | `/plan-unit` (A0, endpoint blocks), `/build-increment` |
 | [`validation-messages.md`](validation-messages.md) | How validation messages are written | `/plan-unit` (A3 field validation) |
-| [`ui/usage-rules.md`](ui/usage-rules.md) | How `ascendra-ui` is used, learned in projects (`AUI-NNN`) | `/plan-unit`, `/build-chunk`, `/design-group` |
-| [`ui/code-style.md`](ui/code-style.md) | How the JSX and TypeScript around components is written | `/build-chunk` |
-| [`commons.md`](commons.md) | Adopting a commons module; `.core`-only imports; logging changes to copies | `/plan-unit` (A6), `/build-chunk` |
+| [`ui/usage-rules.md`](ui/usage-rules.md) | How `ascendra-ui` is used, learned in projects (`AUI-NNN`) | `/plan-unit`, `/build-increment`, `/design-group` |
+| [`ui/code-style.md`](ui/code-style.md) | How the JSX and TypeScript around components is written | `/build-increment` |
+| [`commons.md`](commons.md) | Adopting a commons module; `.core`-only imports; logging changes to copies | `/plan-unit` (A6), `/build-increment` |
 | [`canvas.md`](canvas.md) | Drawing with the real components on a design canvas | `/design-group` |
 | [`testing-page.md`](testing-page.md) | The local-only manual test page in the web app (METHOD.md §8.5) | No command; manual testing |
+
+## The test runner
+
+Each code repository has one command, `npm run check -- {scope}`, a script in the repository (`scripts/check.ts`), so the build runs a scope in one call and reads a short result (METHOD.md section 8.3, MD-006). The project's `CLAUDE.md` names it in its Test runner table.
+
+| Scope | Runs |
+|---|---|
+| `static` | Type check, lint, and the boundary check where the repository has one |
+| `unit [paths…]` | Vitest's unit project; only the files or folders given, when given |
+| `db [paths…]` | Vitest's database project, against the local database; only the paths given, when given |
+| `browser [specs…]` | Playwright's local projects; only the specs given, when given. Never run without specs at a checkpoint |
+| `all` | Every scope above, every file: an increment's last checkpoint and the close, in the background |
+| `--failed` | Added to any scope: reruns only the tests that failed in the last run |
+
+What it prints: one line per suite with its counts (passed, failed, skipped) and time; then, for each failure, the test's name, file and first 15 lines of its error. Nothing else: the full output goes to a gitignored `.check/last.log`, and the failures to `.check/last-failed.json`, which `--failed` reads. It exits non-zero when anything failed.
+
+The runner is built in each code repository on its own branch from the main line, merged by the PO with `--no-ff`.
 
 ## What a plan takes from this profile
 

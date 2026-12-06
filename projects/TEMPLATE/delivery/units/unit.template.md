@@ -2,10 +2,10 @@
 
 > **Guide.** Living until the unit's close, then frozen (METHOD.md section 6). One unit's plan: every implementation decision and the build order, for three readers at once: the PO (requirements, screens, rules, the demo), the developer (patterns, contracts, data, order) and the AI that builds it. Nothing is written for the AI alone.
 >
-> Written by `/plan-unit`, approved by the PO and the developer, built by `/build-chunk` one checkpoint at a time, closed at `B{UU}.X`. How a plan is written is METHOD.md section 8.2: complete in itself; each fact once; defaults stated once in A0; small blocks as sentences; the planner's working material kept out.
+> Written by `/plan-unit`, approved by the PO and the developer, built by `/build-increment` one checkpoint per session, closed at `B{UU}.X`. How a plan is written is METHOD.md section 8.2: complete in itself; each fact once; defaults stated once in A0; small blocks as sentences; the planner's working material kept out.
 >
 > - **Part A, the unit:** decided once for the whole unit, read before any checkpoint.
-> - **Part B, the checkpoints:** in build order, grouped into chunks. With Part A, each checkpoint is everything needed to build, test and review it.
+> - **Part B, the checkpoints:** in build order, grouped into increments. With Part A, each checkpoint is everything needed to build, test and review it.
 > - **Part C, the close:** the demo, regression, deploy, promotion and findings.
 > - **Block library:** the blocks checkpoints are built from. Copied into checkpoints as needed, then removed from the written plan.
 >
@@ -18,7 +18,7 @@
 > - **Names roles, not people,** except the sample people of the seed.
 > - **Names artboards by their exact title**, `SCR-NNN Screen name · state`.
 >
-> **When `/build-chunk` reads it:** the header, Part A in full, the checkpoint being built (or Part C), and the Built blocks of earlier checkpoints in the same chunk. The checkpoint's blocks are binding. It writes that checkpoint's Built block and Status, and appends to C2 and C3. A missing fact with one clear answer in the conventions, patterns or code is decided by the build and listed in the Built block's "Decided myself"; one that touches the design, scope, Requirements, Architecture, money or security stops the build for the PO and is never filled in from other sources. Either change is made in place, with its reason in A14 or A12 and one line in Versions. The close applies C2 to the current documents and freezes the plan.
+> **When `/build-increment` reads it:** the header, Part A in full, the checkpoint being built (or Part C), the increment's Go line, and the Built blocks of earlier checkpoints in the same increment. The checkpoint's blocks are binding. It writes that checkpoint's Built block and Status, and appends to C2 and C3. A missing fact with one clear answer in the conventions, patterns or code is decided by the build and listed in the Built block's "Decided myself"; one that touches the design, scope, Requirements, Architecture, money or security stops the build for the PO and is never filled in from other sources. Either change is made in place, with its reason in A14 or A12 and one line in Versions. The close applies C2 to the current documents and freezes the plan.
 >
 > **File:** `projects/{CODE}/delivery/units/b{UU}-{slug}.md`, where `{UU}` is the design group's number (`b03-staff-and-roles.md`) or the unit's short name (`b-spine-first-payment.md`).
 
@@ -31,11 +31,10 @@
 | Depends on | [Units that must be closed first, or "none"] |
 | Reviewers | PO: requirements, screens, rules, demo. Developer: patterns, contracts, data, order |
 | Code base | [Each repository, its main line and the commit the plan was reconciled against] |
-| Design parity | [How an artboard and the built page are rendered and compared: clock, seed, size] |
-| Size | [N chunks, N checkpoints, and the close] |
+| Size | [N increments, N checkpoints, and the close] |
 | Sources | [One line: the documents and code read, by name] |
 | Versions | [1.0 YYYY-MM-DD: first plan (DEC-NNN). One line per later version: what changed, and the decision] |
-| Length | [Delete this row unless a part runs long: the part, and why it needs the length] |
+| Length | [Delete this row unless a part runs long, or a checkpoint's Size is past about 600 lines: the part or checkpoint, and why] |
 
 ---
 
@@ -231,25 +230,31 @@ Not applicable: [concerns, comma-separated].
 
 > **Guide.** **A checkpoint is one behaviour a reviewer can see work:** usually one user action, from the surface down to the database, with its tests. A checkpoint with nothing to see stands alone only when it is security- or data-critical, proved through the API. Order: the list that shows records, then the action that creates them, then the actions that change them.
 >
-> **Chunks:** 2 to 5, each one capability a named role can use, with a one-sentence demo. One pull request per chunk into the unit's branch `b03`, merged by its builder once CI passes; one commit per checkpoint. **Size:** about 600 changed lines per checkpoint, not counting tests, generated files and migrations; split by surface or action, never by layer.
+> **Increments:** 2 to 5, each one capability a named role can use, with a one-sentence demo. One pull request per increment into the unit's branch `b03`, merged by its builder once CI passes; one commit per checkpoint, built one per session. **Size:** about 600 changed lines per checkpoint, not counting tests, generated files and migrations, estimated per repository in its Size line; split by surface or action, never by layer.
 
 | Checkpoint | Goal | Surfaces | Endpoints | Depends on | Status |
 |---|---|---|---|---|---|
-| **B03.1 [Chunk]** | **Demo:** [Role does what] | | | | |
+| **B03.1 [Increment]** | **Demo:** [Role does what] | | | | |
 | B03.1.1 | [One sentence] | [Surfaces] | [Actions] | [Checkpoint or unit] | Planned |
 
-## B03.1 [Chunk name]
+## B03.1 [Increment name]
 
 **Demo:** [Role does what, end to end, in one sentence]
+**Go:** [Added by `/build-increment` at the increment's first checkpoint: date, who]
 
 ### B03.1.1 [Short title]
 
-> **Guide.** Four lines, then the blocks this checkpoint needs, in this order: screen blocks in the order a person meets them, data, endpoints, module, migration, then any other block (email, money command, approval, import, job, document, report, public link, cross-tenant). Each block states only what differs from A0. Finish with tests, the developer's check and design parity.
+> **Guide.** Seven lines, then the blocks this checkpoint needs, in this order: screen blocks in the order a person meets them, data, endpoints, module, migration, then any other block (email, money command, approval, import, job, document, report, public link, cross-tenant). Each block states only what differs from A0. Finish with tests and the developer's check.
+>
+> **Size** is the estimate of changed lines by repository, not counting tests, generated files and migrations; past about 600, the checkpoint is split, or the header's Length line says why not. **Follows** names one existing file on the main line the code takes its shape from, or "none" for the first of its kind. **Artboards** names the exact titles each surface is built to and compared with in source; manual testing builds its state cases from it.
 
 **Goal:** [What a reviewer sees working]
 **Depends on:** [Checkpoints and units]
 **Builds:** [Surfaces, endpoints, migrations, parts]
 **Rules:** [Codes from A3]
+**Size:** [API ~N, web ~N changed lines]
+**Follows:** [as `module`'s action: path, or "none"]
+**Artboards:** [Exact artboard titles, and the A12 differences each shows; or "none"]
 
 [Blocks]
 
@@ -260,8 +265,6 @@ Not applicable: [concerns, comma-separated].
 | [CODE: behaviour, or surface: behaviour] | [Unit / database / API / browser] | [Decision or rule, when not obvious] |
 
 **Developer's check:** (1) [Step]: [expected]. (2) …
-
-**Design parity:** [Exact artboard titles compared, and the A12 differences each shows]
 
 **Status:** Planned
 
@@ -283,7 +286,7 @@ Not applicable: [concerns, comma-separated].
 
 ## C1. Close, B03.X
 
-> **Guide.** Built last by `/build-chunk`: the demo end to end, the regression of every closed unit, the financial checks where money moved, the merge and the deploy. Then promotion (C2), then the plan is frozen. The PO and the developer sign off.
+> **Guide.** Built last by `/build-increment`: the demo end to end, the regression of every closed unit, the financial checks where money moved, the merge and the deploy. Then promotion (C2), then the plan is frozen. The PO and the developer sign off.
 
 **Demo:**
 
@@ -308,7 +311,7 @@ Not applicable: [concerns, comma-separated].
 
 ## C3. Findings for later units
 
-> **Guide.** What a later unit must act on. `/build-chunk` appends here; `/plan-unit` reads this section of every closed plan.
+> **Guide.** What a later unit must act on. `/build-increment` appends here; `/plan-unit` reads this section of every closed plan.
 
 | Found in | What | Goes to |
 |---|---|---|
@@ -473,11 +476,11 @@ Indexes: [each, and the query it serves].
 
 **Cross-tenant access:** [operator roles; which tenants and how one is chosen; how every access is recorded; what is never allowed.]
 
-**Built block** (added by `/build-chunk`, at most ten lines)
+**Built block** (added by `/build-increment`, at most ten lines)
 
 **Built B03.1.1** ([date], [time taken]): [result in one sentence]
 - Files: [by area]
-- Decided myself: [each gap decided without the PO, with its one-line reason, or "none"]
-- Differences from the plan: [each, or "none"]
-- Tests: [passed, where; parity result]
+- Decided myself: [one line per item with its reason, at most five; more summed in one line ("and 4 naming choices"), details in the commit message; or "none"]
+- Differences from the plan: [the plan changes only (a block corrected, an A14 or A12 entry), or "none"]
+- Tests: [counts and where they ran; parity in source; a failure and its cause only when it stays open]
 - Commit: `[sha]` `[message]`, on `b03.1-{slug}`

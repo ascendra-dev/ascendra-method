@@ -12,7 +12,7 @@
 
 > **Guide.** Three to six lines: what is in progress, by whom, and its current step. Name units, checkpoints, design groups and decisions by ID.
 
-- [B03, chunk B03.2: B03.2.3 built, B03.2.4 next (developer)]
+- [B03, increment B03.2: B03.2.3 built, B03.2.4 next (developer)]
 
 ## Next
 

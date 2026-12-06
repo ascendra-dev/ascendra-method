@@ -91,15 +91,15 @@ All files are JSON, two-space indented, keys in the order shown below, so diffs 
 
 | Field | Holds |
 |---|---|
-| `id` | The chunk and a two-digit number, in the chunk's order. Never reused: a case removed leaves its number unused |
-| `chunk` | The chunk the case belongs to; for a checkpoint's `check` case, that checkpoint's chunk |
+| `id` | The increment and a two-digit number, in the increment's order. Never reused: a case removed leaves its number unused |
+| `chunk` | The increment the case belongs to; for a checkpoint's `check` case, that checkpoint's increment. The field keeps its earlier name, which existing registries and the test page use |
 | `type` | `flow`, `state`, `rule`, `role`, `lifecycle`, `effect` or `check` (section 3) |
 | `title` | What the case proves, as a sentence a tester understands |
 | `as` | The person to sign in as, from the sample data; `null` for a page with no sign-in |
 | `setup` | What must be true before the steps: data, a setting, a development flag. Empty when the seed is enough |
 | `steps` | What the tester does, one action each |
 | `expected` | What the tester sees, with the exact texts the plan gives |
-| `compareWith` | Artboard titles, as the plan's parity lines give them; empty when none is drawn |
+| `compareWith` | Artboard titles, as the plan's Artboards lines give them (the parity lines, in a plan written before MD-006); empty when none is drawn |
 | `covers` | The plan items this case covers: rule codes, artboard states, role actions (`role:action`), transitions (`from→to`), command effects (`effect:command`), checkpoint IDs for `check` |
 | `surfaces` | The plan's surface IDs the case touches |
 | `from` | `null`, or the issue a case was added for (`ISS-004`) |
@@ -185,16 +185,16 @@ A `fixed` issue whose case fails again goes back to `open`.
 
 ## 3. Building a registry
 
-**When:** the unit's plan is approved, before its first chunk is built. For a unit closed before testing began, once, from its frozen plan (section 6).
+**When:** the unit's plan is approved, before its first increment is built. For a unit closed before testing began, once, from its frozen plan (section 6).
 
-**Reads:** the plan, in full. Nothing else, unless a case needs a screen text the plan doesn't give: then the artboard named in its parity line.
+**Reads:** the plan, in full. Nothing else, unless a case needs a screen text the plan doesn't give: then the artboard named in its Artboards line.
 
 Go through the plan section by section:
 
 | Plan section | Case type | One case per |
 |---|---|---|
-| Each chunk's acceptance (PO) | `flow` | Acceptance table, its steps kept together as one case; a long table split where the sign-in person changes |
-| Each checkpoint's design parity | `state` | Artboard state not already shown by a `flow` case |
+| Each increment's acceptance (PO) | `flow` | Acceptance table, its steps kept together as one case; a long table split where the sign-in person changes |
+| Each checkpoint's Artboards line | `state` | Artboard state not already shown by a `flow` case |
 | Rules | `rule` | Rule code with a screen state; a code with none goes to coverage as "Automated only" |
 | Actions and roles | `role` | Role that may not take an action it would see, and each role whose allowed view differs |
 | Lifecycle and allowed actions | `lifecycle` | Transition, allowed and refused, not already covered |
@@ -207,7 +207,7 @@ Then:
 2. Merge duplicates: one case may cover several items (`covers` lists them all).
 3. Write the coverage list: every item from the table above, with its cases or its reason.
 4. A question the plan leaves open (a text it doesn't give, a state with no way to reach it) is asked of the PO in chat, as in planning. The answer goes into the plan by the plan's own route, then into the case.
-5. Report to the PO: counts by chunk and type, the items with no case and why, any question asked.
+5. Report to the PO: counts by increment and type, the items with no case and why, any question asked.
 
 **Rebuild at a round's start:** compare the plan's version with `planVersion`. Read the plan's change log entries since then; rebuild only the cases whose items or surfaces they touch; keep every other case and its ID.
 
@@ -215,8 +215,8 @@ Then:
 
 ## 4. A round
 
-1. **Start.** The PO names the scope (chunks, or the unit) and the types. The AI rebuilds the registry if the plan moved (section 3), then writes `round.json`:
-   - round 1 of a scope: every case of those chunks and types;
+1. **Start.** The PO names the scope (increments, or the unit) and the types. The AI rebuilds the registry if the plan moved (section 3), then writes `round.json`:
+   - round 1 of a scope: every case of those increments and types;
    - a later round: cases whose latest result is `fail` or `blocked`; cases whose `surfaces` include a surface a fix changed since the last round (read from the fix commits' changed files and the plan's surface IDs); cases not yet run; cases with a `fixed` issue to verify. Every other case is `carried`.
    - `commit` and `branch`: what the testers run.
 2. **Run.** Each tester checks out that commit, starts the web app locally and opens the test page. Testers may split the cases between them or each run all; the page shows everyone's latest result per case.
@@ -235,7 +235,7 @@ After the round, with the PO.
 5. A bug no case covers gets a new case in the registry, `from` the issue.
 6. Set the round's `ended`. Report: results by status, issues opened and closed, what the next round runs.
 
-The chunk is ready for the PO's acceptance when its cases have no `fail` and its issues none `open` or `fixed`.
+The increment is ready for the PO's acceptance when its cases have no `fail` and its issues none `open` or `fixed`.
 
 ---
 
@@ -252,6 +252,6 @@ The chunk is ready for the PO's acceptance when its cases have no `fail` and its
 The product's web app has one page, running only in local development, that reads the files above and saves the current tester's results file. How it is built for a technology is in the stack profile (`stacks/{name}/testing-page.md`). It shows:
 
 - a header: tester, unit, round, the round's commit and branch;
-- **Cases:** the units and chunks with their pass, fail and not-run counts; filters by type, by "this round", "failing", "not run", and by feedback (a bug, a gap or a suggestion); for each case its setup, steps, expected result and artboards, earlier rounds' results by person, and Pass, Fail, Blocked, Skip (or Clear result), a note and feedback, saved with Save;
+- **Cases:** the units and increments with their pass, fail and not-run counts; filters by type, by "this round", "failing", "not run", and by feedback (a bug, a gap or a suggestion); for each case its setup, steps, expected result and artboards, earlier rounds' results by person, and Pass, Fail, Blocked, Skip (or Clear result), a note and feedback, saved with Save;
 - **Issues:** read only, filtered to the unit;
 - **Coverage:** each plan item and its cases, those with none in red.

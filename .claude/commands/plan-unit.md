@@ -1,10 +1,10 @@
 # Plan Unit
 
-Plans the build of one unit (usually one approved design group) and writes it as one living document, `projects/{CODE}/delivery/units/b{UU}-{slug}.md`, from `projects/TEMPLATE/delivery/units/unit.template.md` (METHOD.md section 8.2). The plan holds every implementation decision and the build order, for the PO, the developer and the AI that builds it. `/build-chunk` builds it one checkpoint at a time.
+Plans the build of one unit (usually one approved design group) and writes it as one living document, `projects/{CODE}/delivery/units/b{UU}-{slug}.md`, from `projects/TEMPLATE/delivery/units/unit.template.md` (METHOD.md section 8.2). The plan holds every implementation decision and the build order, for the PO, the developer and the AI that builds it. `/build-increment` builds it one checkpoint per session.
 
 The command takes every decision itself and writes each as question, answer and why, so the reviewers check decisions instead of filling gaps. It stops for the PO only on a change to the approved design, content for something the design implies but doesn't draw, and a product question the documents don't answer. It writes no code.
 
-It is the only delivery step that reads the wider documents. Everything the build needs is copied into the plan (principle 7), so `/build-chunk` reads the plan and the code. Plans are written two or three units ahead, in build order, each reviewed before the next is planned; planning several in one session shares the common reads.
+It is the only delivery step that reads the wider documents. Everything the build needs is copied into the plan (principle 7), so `/build-increment` reads the plan and the code. Plans are written two or three units ahead, in build order, each reviewed before the next is planned; planning several in one session shares the common reads.
 
 In worklog mode (METHOD.md section 10), the new plan is written directly, since it is a new Draft file; every other change (the build index, the decision log, another plan) is an entry in the planner's own worklog, unless the planner holds the hold.
 
@@ -122,9 +122,12 @@ Take every decision, in the order a reviewer meets them. A fact goes into its ta
 
 **The cut**
 
-18. **Checkpoints:** one visible behaviour each, from the surface down to the database, each building only on earlier ones: the list first, then what creates records, then what changes them. One with nothing to see stands alone only when it is security- or data-critical. Split past about 600 changed lines (not counting tests, generated files and migrations) by surface or action, never by layer.
-19. **Chunks:** 2 to 5, each a capability a named role can use, with a one-sentence demo and the PO's acceptance steps.
-20. **Verification:** per checkpoint, tests in plain language, named by rule code, at least one failing without the change; the developer's check; design parity. At the close: demo, regression, financial checks, manual steps, and C2's promotions.
+18. **Checkpoints:** one visible behaviour each, from the surface down to the database, each building only on earlier ones: the list first, then what creates records, then what changes them. One with nothing to see stands alone only when it is security- or data-critical. For each:
+    - **Size:** estimate its changed lines, by repository, not counting tests, generated files and migrations (`API ~350, web ~250`), from its blocks and the code it follows. Split any past about 600, by surface or action, never by layer (METHOD.md section 6.3).
+    - **Follows:** one existing file on the main line whose shape its code follows, named with what it is ("as `parties`' add payer": `apps/api/src/modules/parties/...`), where one exists; "none" for the first of its kind.
+    - **Artboards:** the exact titles of the artboards each surface is built to; "none" for a checkpoint with no screen.
+19. **Increments:** 2 to 5, each a capability a named role can use, with a one-sentence demo and the PO's acceptance steps.
+20. **Verification:** per checkpoint, tests in plain language, named by rule code, at least one failing without the change; the developer's check. At the close: demo, regression, financial checks, manual steps, and C2's promotions.
 
 ---
 
@@ -144,12 +147,14 @@ Before asking the PO anything, run the plan checks below against the decisions a
 - A7: every displayed value has a source; every value not available yet is deferred. A8: every number in the artboards' text has an owner.
 - A9: every command that changes data has a row with every cell answered; no module calls audit or notification directly.
 - A10: every artboard state has a seed record from the sample data. A12: every difference has the PO's agreement. A14: every decision names the alternative rejected.
-- Part B: every checkpoint is one visible behaviour, within the size limit, with every block it needs; every list has its own query; every surface that loads has its states; every server list has every query, filter and server line; every chunk has acceptance steps.
+- Part B: every checkpoint is one visible behaviour, with every block it needs; every list has its own query; every surface that loads has its states; every server list has every query, filter and server line; every increment has acceptance steps.
+- Size: every checkpoint has a Size line, by repository, and a Follows line; no checkpoint's estimate is past about 600 changed lines without its reason in the header's Length line.
+- Artboards: every checkpoint with a screen has an Artboards line naming exact titles, and every artboard in A2 is in one checkpoint's Artboards line.
 - C2: every rule, pattern, convention, sample record, module or foundation first settled here has a promotion row.
 
 *Writing (METHOD.md section 8.2)*
 - Complete in itself: no fact given only as a link or a stamp; no "TBD", "to be decided" or "the builder decides".
-- One fact, one place: effects only in A9; screen text only in its block (A12 says what differs and why); artboard titles only in A2 and the parity lines; a rule's statement only in A3.
+- One fact, one place: effects only in A9; screen text only in its block (A12 says what differs and why); artboard titles only in A2 and the Artboards lines; a rule's statement only in A3.
 - Defaults once: no block row repeats A0.
 - Small blocks are sentences.
 - Names and IDs: artboards by exact title; a repeat's answer says what happens, then the key or "no key"; client functions and query keys carry their action or query ID; every file path is inside its module's folder; roles, not people, except seed data.
@@ -180,8 +185,8 @@ Then, for information, the plan at a glance:
 > **Product questions**
 > 3. [Question.] My recommendation: [answer].
 >
-> **At a glance:** [N] chunks, [M] checkpoints.
-> - B{UU}.1 [Chunk]: [demo]. B{UU}.1.1 [goal]; B{UU}.1.2 [goal]
+> **At a glance:** [N] increments, [M] checkpoints.
+> - B{UU}.1 [Increment]: [demo]. B{UU}.1.1 [goal] (~[size]); B{UU}.1.2 [goal] (~[size])
 > - Deferred: [items and where they go]
 >
 > Answer by number, or 'yes to all'. Everything else is decided in the plan, with its reasons, for you and the developer to review."
@@ -195,7 +200,7 @@ Ask in plain chat, never through a selection widget. An answer that opens a new 
 Write `projects/{CODE}/delivery/units/b{UU}-{slug}.md` from the template; `{slug}` is the unit's name in lower case with hyphens (`b03-staff-and-roles.md`, `b-spine-first-payment.md`).
 
 - Fill every section from Steps 3 to 7 and the PO's answers. Each agreed design change goes in A12 with the PO's agreement and date.
-- Copy into each checkpoint the blocks it needs, filled, stating only what differs from A0. Remove the block library and every guide.
+- Copy into each checkpoint the blocks it needs, filled, stating only what differs from A0, with its Size, Follows and Artboards lines. Remove the block library and every guide.
 - Status: `Draft`. Every checkpoint: `Planned`. No Built blocks. Header: Code base with today's date and each repository's latest main-line commit; Sources and Versions one line each.
 - C3 starts with any finding an earlier plan sent to this unit.
 - Run the plan checks again on the written plan and fix every failure. A check that still needs the PO means Step 6 missed it: ask it as in Step 7 before finishing. Record "Plan checks: passed, v1.0, {date}" in Part C.
@@ -206,7 +211,7 @@ Write `projects/{CODE}/delivery/units/b{UU}-{slug}.md` from the template; `{slug
 
 1. **`delivery/index.md`:** add or update the unit's row (plan, `Draft`, `0 of N built`).
 2. **`decisions.md`:** a `DEC` entry recording the plan written and what the PO decided in Step 7, with the link.
-3. **C2 promotions** are applied at the unit's close by `/build-chunk`, not now. A Step 7 answer that changes a current document now (the screen map, design rules, sample data, Requirements) is applied now, with its own `DEC` entry.
+3. **C2 promotions** are applied at the unit's close by `/build-increment`, not now. A Step 7 answer that changes a current document now (the screen map, design rules, sample data, Requirements) is applied now, with its own `DEC` entry.
 
 **In worklog mode, unless you hold the hold:** items 1 to 3 are entries in your own worklog, in the shape of `projects/TEMPLATE/worklogs/worklog.template.md`: a **New file** entry for the plan with the index row, a **Decision** entry with a provisional ID, and a **Change** entry for each current document a Step 7 answer changes, marked Urgent if someone is building the affected unit now. Commit and push the plan and your worklog together, so the other person sees both. Otherwise commit nothing unless the PO asks.
 
@@ -218,8 +223,8 @@ Write `projects/{CODE}/delivery/units/b{UU}-{slug}.md` from the template; `{slug
 UNIT PLANNED: {CODE} B{UU} {Name}
 ─────────────────────────────────────────
 Plan:          delivery/units/b{UU}-{slug}.md (Draft)
-Chunks:        {N}
-Checkpoints:   {M}, plus the close
+Increments:    {N}
+Checkpoints:   {M}, plus the close; largest ~{lines} changed lines
 Decisions:     {N} in A14; {N} design changes agreed
 Deferred:      {items and where they go, or none}
 Reconciled:    {N}, fixed in {checkpoints}
@@ -228,5 +233,5 @@ Also changed:  delivery/index.md, decisions.md{, other documents}
                {or, in worklog mode: entries {IDs} in worklogs/{name}.md}
 ─────────────────────────────────────────
 Next: the PO and the developer review the plan and set it Approved,
-then /build-chunk {CODE} B{UU}.1
+then /build-increment {CODE} B{UU}.1
 ```
