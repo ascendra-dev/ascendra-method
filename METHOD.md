@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.9 |
-| Date | 2026-12-06 |
-| Status | Agreed by the PO, 2026-12-06 |
+| Version | 1.10 |
+| Date | 2026-12-10 |
+| Status | Agreed by the PO, 2026-12-10 |
 
 A method for one product owner and an AI to take a product from an idea to production, with full control over every decision. It works for any domain and any business. Examples in this document come from a fee collection product and are illustrations only.
 
@@ -198,7 +198,7 @@ The split is reviewed by its disposition table: every Blueprint section, and whe
 | Decision log entry | Two lines |
 | Worklog entry | Its fixed fields, no narrative |
 | Build plan | No fixed limit: as short as its decisions allow, complete in itself, with each fact once (section 8.2). A part that runs long states why in the plan's header |
-| Checkpoint | About 600 changed lines of code, not counting tests, generated files and migrations, estimated per repository in the plan (its Size line). A larger one is split in the plan, by surface or action, never by layer |
+| Checkpoint | What one session builds without compacting: about 1,000 changed lines of code across its repositories, doc comments counted, not counting tests, generated files and migrations, estimated per repository in the plan (its Size line). A larger one is split in the plan, by surface or action, never by layer. A smaller one costs more per line, since every session pays a fixed start (MD-009) |
 
 ---
 
@@ -432,3 +432,4 @@ Writing the Blueprint is done with the AI, guided by its template and `guides/`,
 | 1.7 | 2026-11-28 | MD-005: `/build-chunk` runs the unit's tests after each checkpoint, and every suite once, in the background, at a chunk's last checkpoint |
 | 1.8 | 2026-12-06 | MD-006, Phases 0 and 1: chunk becomes Increment; `/build-chunk` becomes the skill `/build-increment`, one checkpoint per session; tests by scope with a test runner and known failures; Built blocks in ten lines; design parity in source and the Artboards line; the plan estimates each checkpoint's size and names a file it follows; `scripts/session-cost.py` |
 | 1.9 | 2026-12-06 | MD-008: two layers of standards; the stack profile's build reference and usage rules; the project's conventions include its module shape; `/plan-unit` becomes a skill; plans cite the standards by ID and the brief takes what they cite |
+| 1.10 | 2026-12-10 | MD-009: B06 measured; a checkpoint is sized by the session, about 1,000 changed lines across its repositories, doc comments counted; a rule's refusal is tested at the API; trials of parallel tests and of `/plan-unit`'s code survey through one read-only subagent |

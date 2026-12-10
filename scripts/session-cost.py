@@ -77,7 +77,8 @@ def tool_kind(name, tool_input):
 
 def result_kind(kind, tool_input):
     """What a tool result brought in: the plan or the brief, standards, code, test output."""
-    s = json.dumps(tool_input or {})
+    # A Windows path's backslashes become slashes, so its reads are sorted as a Mac's are (MD-009).
+    s = json.dumps(tool_input or {}).replace("\\\\", "/")
     if "brief.py" in s or "delivery/units/" in s or re.search(r"(?<![\w.-])b[0-9a-z]*(-[0-9a-z]+)+\.md", s):
         return "plan"
     if "standards/" in s or "stacks/" in s:
@@ -119,11 +120,12 @@ def new_run(session, project, command, args, start):
     }
 
 
-def runs_in(path):
+def runs_in(path, seen, seen_tools):
+    """seen and seen_tools are shared by every file: a resumed session's file repeats the
+    turns and tool calls of the one it resumed, and each is counted once (MD-009)."""
     project = os.path.basename(os.path.dirname(path))
     session = os.path.splitext(os.path.basename(path))[0]
     runs, run = [], None
-    seen = set()
     pending = {}  # tool_use_id -> (kind, started, run)
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -165,6 +167,9 @@ def runs_in(path):
             if isinstance(msg.get("content"), list):
                 for c in msg["content"]:
                     if isinstance(c, dict) and c.get("type") == "tool_use":
+                        if c.get("id") in seen_tools:
+                            continue
+                        seen_tools.add(c.get("id"))
                         kind = tool_kind(c.get("name", ""), c.get("input"))
                         if not d.get("isSidechain"):
                             run["tool_calls"][kind] = run["tool_calls"].get(kind, 0) + 1
@@ -236,8 +241,10 @@ def main():
     o = p.parse_args()
 
     rows = []
-    for path in glob.glob(os.path.join(o.root, "*", "*.jsonl")):
-        for r in runs_in(path):
+    seen, seen_tools = set(), set()
+    # Oldest file first, so a resumed session's turns stay with the session they were made in.
+    for path in sorted(glob.glob(os.path.join(o.root, "*", "*.jsonl")), key=os.path.getmtime):
+        for r in runs_in(path, seen, seen_tools):
             if o.command and r["command"] != o.command.lstrip("/"):
                 continue
             if o.args and o.args not in r["args"]:

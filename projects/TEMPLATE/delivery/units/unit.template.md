@@ -35,7 +35,7 @@
 | Size | [N increments, N checkpoints, and the close] |
 | Sources | [One line: the documents and code read, by name] |
 | Versions | [1.0 YYYY-MM-DD: first plan (DEC-NNN). One line per later version: what changed, and the decision] |
-| Length | [Delete this row unless a part runs long, or a checkpoint's Size is past about 600 lines: the part or checkpoint, and why] |
+| Length | [Delete this row unless a part runs long, or a checkpoint's Size, its repositories together, is past about 1,000 lines: the part or checkpoint, and why] |
 
 ---
 
@@ -231,7 +231,7 @@ Not applicable: [concerns, comma-separated].
 
 > **Guide.** **A checkpoint is one behaviour a reviewer can see work:** usually one user action, from the surface down to the database, with its tests. A checkpoint with nothing to see stands alone only when it is security- or data-critical, proved through the API. Order: the list that shows records, then the action that creates them, then the actions that change them.
 >
-> **Increments:** 2 to 5, each one capability a named role can use, with a one-sentence demo. One pull request per increment into the unit's branch `b03`, merged by its builder once CI passes; one commit per checkpoint, built one per session. **Size:** about 600 changed lines per checkpoint, not counting tests, generated files and migrations, estimated per repository in its Size line; split by surface or action, never by layer.
+> **Increments:** 2 to 5, each one capability a named role can use, with a one-sentence demo. One pull request per increment into the unit's branch `b03`, merged by its builder once CI passes; one commit per checkpoint, built one per session. **Size:** about 1,000 changed lines per checkpoint across its repositories, doc comments counted, not counting tests, generated files and migrations, estimated per repository in its Size line; split by surface or action, never by layer.
 
 | Checkpoint | Goal | Surfaces | Endpoints | Depends on | Status |
 |---|---|---|---|---|---|
@@ -247,7 +247,7 @@ Not applicable: [concerns, comma-separated].
 
 > **Guide.** Seven lines, then the blocks this checkpoint needs, in this order: screen blocks in the order a person meets them, data, endpoints, module, migration, then any other block (email, money command, approval, import, job, document, report, public link, cross-tenant). Each block states only what differs from A0, and names by ID the patterns, contract rules and design rules it follows (`PAT-NNN`, "Rule N", `DR-NNN`): the brief prints those lines for the build. Finish with tests and the developer's check.
 >
-> **Size** is the estimate of changed lines by repository, not counting tests, generated files and migrations; past about 600, the checkpoint is split, or the header's Length line says why not. **Follows** names one existing file on the main line the code takes its shape from, or "none" for the first of its kind. **Artboards** names the exact titles each surface is built to and compared with in source; manual testing builds its state cases from it.
+> **Size** is the estimate of changed lines by repository, doc comments counted, not counting tests, generated files and migrations; past about 1,000 for its repositories together, the checkpoint is split, or the header's Length line says why not. **Follows** names one existing file on the main line the code takes its shape from, or "none" for the first of its kind. **Artboards** names the exact titles each surface is built to and compared with in source; manual testing builds its state cases from it.
 
 **Goal:** [What a reviewer sees working]
 **Depends on:** [Checkpoints and units]

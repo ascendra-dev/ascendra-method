@@ -126,7 +126,7 @@ Build what the checkpoint's blocks say, and nothing more.
 - **Screens:** build each surface from the artboard source its Artboards line names and the plan's text: its composition, text and states, with the real API in place of sample data. A library part used in the artboard is used here, whole, at its defaults. A part the plan extracts is built once, where A11 says. A link to a screen not built yet is left out. A deferred part shows exactly what A2 says. Errors show as A0 and the response tables say.
 - **Seed:** A10's records for this checkpoint, through the modules' contracts, never by inserting rows.
 - **Small choices** the plan doesn't state and no reviewer would question (a private helper's name, a file split) are yours; they go in the commit message, not the Built block. A gap found while building is sorted as Step 4 says: decided and listed, or asked before going on.
-- **Size:** if the change grows well past the checkpoint's Size line, or past about 600 changed lines, stop and propose a split.
+- **Size:** if the change grows well past the checkpoint's Size line, or past about 1,000 changed lines across its repositories (MD-009), stop and propose a split.
 - **Terms:** use the domain's terms in names, as the plan does.
 
 ---
