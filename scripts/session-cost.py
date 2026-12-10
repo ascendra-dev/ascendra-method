@@ -46,6 +46,22 @@ TEST_RE = re.compile(r"\b(jest|vitest|playwright|mocha|pytest|test:|run test|pnp
 STATIC_RE = re.compile(r"\b(tsc|typecheck|type-check|lint|eslint|prettier|boundar|depcruise|check:)")
 READ_RE = re.compile(r"^\s*(cd [^;&]+(&&|;)\s*)?(cat|sed|grep|rg|head|tail|ls|find|wc|awk|diff|less|tree)\b")
 GIT_RE = re.compile(r"^\s*(cd [^;&]+(&&|;)\s*)?git\b")
+# The project's test runner (MD-006): `npm run check -- {scope}`.
+RUNNER_RE = re.compile(r"\bcheck\s+--\s+(static|unit|db|browser|all)\b")
+# Which suite a test command runs (MD-009 follow-up): browser, database, unit, or all of them.
+SUITE_RES = [
+    ("browser", re.compile(r"playwright|test:e2e|check\s+--\s+browser")),
+    ("db", re.compile(r"test:db|--project[ =]db\b|check\s+--\s+db")),
+    ("unit", re.compile(r"test:unit|--project[ =]unit\b|check\s+--\s+unit|vitest run(?!.*\bdb\b)")),
+    ("all", re.compile(r"check\s+--\s+all|npm (run )?test\b(?!:)")),
+]
+RERUN_RE = re.compile(r"--failed|--last-failed|\s-g\s|--grep")
+
+
+def test_suite(cmd):
+    """The suite a test command runs: browser, db, unit, all; "mixed" for more than one; "other" for none named."""
+    found = [name for name, rx in SUITE_RES if rx.search(cmd)]
+    return found[0] if len(found) == 1 else ("mixed" if found else "other")
 
 
 def ts(value):
@@ -61,6 +77,9 @@ def tool_kind(name, tool_input):
         return "edits"
     if name == "Bash":
         cmd = (tool_input or {}).get("command", "")
+        runner = RUNNER_RE.search(cmd)
+        if runner:
+            return "static" if runner.group(1) == "static" else "tests"
         if STATIC_RE.search(cmd) and not TEST_RE.search(cmd):
             return "static"
         if TEST_RE.search(cmd):
@@ -116,7 +135,7 @@ def new_run(session, project, command, args, start):
         "session": session, "project": project, "command": command, "args": args,
         "start": start, "end": start, "turns": 0, "cache_read": 0, "cache_write": 0,
         "input": 0, "output": 0, "contexts": [], "side_turns": 0,
-        "tool_time": {}, "tool_calls": {}, "read_tokens": {},
+        "tool_time": {}, "tool_calls": {}, "read_tokens": {}, "test_commands": set(),
     }
 
 
@@ -153,12 +172,13 @@ def runs_in(path, seen, seen_tools):
                 if isinstance(msg.get("content"), list):
                     for c in msg["content"]:
                         if isinstance(c, dict) and c.get("type") == "tool_result":
-                            kind, started, owner, rk = pending.pop(c.get("tool_use_id"), (None, None, None, None))
+                            kind, started, owner, rk, extra = pending.pop(c.get("tool_use_id"), (None, None, None, None, ()))
                             if owner is not None and rk:
                                 owner["read_tokens"][rk] = owner["read_tokens"].get(rk, 0) + result_tokens(c.get("content"))
                             if owner is not None and started and when:
                                 secs = (when - started).total_seconds()
-                                owner["tool_time"][kind] = owner["tool_time"].get(kind, 0) + secs
+                                for key in (kind, *extra):
+                                    owner["tool_time"][key] = owner["tool_time"].get(key, 0) + secs
             if run is None or when is None:
                 continue
             run["end"] = max(run["end"], when) if run["end"] else when
@@ -173,7 +193,14 @@ def runs_in(path, seen, seen_tools):
                         kind = tool_kind(c.get("name", ""), c.get("input"))
                         if not d.get("isSidechain"):
                             run["tool_calls"][kind] = run["tool_calls"].get(kind, 0) + 1
-                            pending[c.get("id")] = (kind, when, run, result_kind(kind, c.get("input")))
+                            extra = ()
+                            if kind == "tests":
+                                cmd = " ".join(str((c.get("input") or {}).get("command", "")).split())
+                                extra = ("suite:" + test_suite(cmd),)
+                                if RERUN_RE.search(cmd) or cmd in run["test_commands"]:
+                                    extra += ("rerun",)
+                                run["test_commands"].add(cmd)
+                            pending[c.get("id")] = (kind, when, run, result_kind(kind, c.get("input")), extra)
             key = msg.get("id") or d.get("requestId") or d.get("uuid")
             usage = msg.get("usage")
             if not usage or key in seen:
@@ -217,10 +244,15 @@ def row(r):
         "context_max": max(ctx),
         "wall_min": round(wall / 60),
         "tests_min": round(tools.get("tests", 0) / 60),
+        "tests_unit_min": round(tools.get("suite:unit", 0) / 60),
+        "tests_db_min": round(tools.get("suite:db", 0) / 60),
+        "tests_browser_min": round(tools.get("suite:browser", 0) / 60),
+        "tests_all_min": round(tools.get("suite:all", 0) / 60 + tools.get("suite:mixed", 0) / 60 + tools.get("suite:other", 0) / 60),
+        "tests_rerun_min": round(tools.get("rerun", 0) / 60),
         "static_min": round(tools.get("static", 0) / 60),
         "reads_min": round(tools.get("reads", 0) / 60),
         "git_min": round(tools.get("git", 0) / 60),
-        "other_tools_min": round(sum(v for x, v in tools.items() if x not in ("tests", "static", "reads", "git")) / 60),
+        "other_tools_min": round(sum(v for x, v in tools.items() if x not in ("tests", "static", "reads", "git") and not x.startswith("suite:") and x != "rerun") / 60),
         "reads_calls": r["tool_calls"].get("reads", 0),
         "plan_tokens": r["read_tokens"].get("plan", 0),
         "standards_tokens": r["read_tokens"].get("standards", 0),
@@ -262,10 +294,11 @@ def main():
         return
 
     head = ["Date", "Command", "Turns", "Cache read", "Cache write", "Output", "Ctx avg", "Ctx max",
-            "Wall", "Tests", "Static", "Reads", "Git", "Other", "Read calls", "Plan in", "Std in", "Code in", "Test out"]
+            "Wall", "Tests", "Unit", "DB", "Browser", "All", "Rerun", "Static", "Reads", "Git", "Other", "Read calls", "Plan in", "Std in", "Code in", "Test out"]
     body = [[x["date"], x["command"][:44], str(x["turns"]), k(x["cache_read"]), k(x["cache_write"]),
              k(x["output"]), k(x["context_avg"]), k(x["context_max"]), f"{x['wall_min']}m",
-             f"{x['tests_min']}m", f"{x['static_min']}m", f"{x['reads_min']}m", f"{x['git_min']}m",
+             f"{x['tests_min']}m", f"{x['tests_unit_min']}m", f"{x['tests_db_min']}m", f"{x['tests_browser_min']}m",
+             f"{x['tests_all_min']}m", f"{x['tests_rerun_min']}m", f"{x['static_min']}m", f"{x['reads_min']}m", f"{x['git_min']}m",
              f"{x['other_tools_min']}m", str(x["reads_calls"]), k(x["plan_tokens"]),
              k(x["standards_tokens"]), k(x["code_tokens"]), k(x["test_output_tokens"])] for x in rows]
     widths = [max(len(c) for c in col) for col in zip(head, *body)] if body else [len(h) for h in head]
