@@ -24,7 +24,7 @@ The library's own documents are read where they live, never copied here.
 
 ## The test runner
 
-Each code repository has one command, `npm run check -- {scope}`, a script in the repository (`scripts/check.ts`), so the build runs a scope in one call and reads a short result (METHOD.md section 8.3, MD-006). The project's `CLAUDE.md` names it in its Test runner table.
+Each code repository has one command, `npm run check -- {scope}`, a script in the repository (`scripts/check.ts`, or `scripts/check.mts` run by Node where the repository has no `tsx`), so the build runs a scope in one call and reads a short result (METHOD.md section 8.3, MD-006). The project's `CLAUDE.md` names it in its Test runner table.
 
 | Scope | Runs |
 |---|---|
