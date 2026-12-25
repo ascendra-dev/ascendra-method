@@ -134,7 +134,7 @@ Read the template's block library now.
 **The cut**
 
 18. **Checkpoints:** one visible behaviour each, from the surface down to the database, each building only on earlier ones: the list first, then what creates records, then what changes them. One with nothing to see stands alone only when it is security- or data-critical. For each:
-    - **Size:** estimate its changed lines, by repository, doc comments counted, not counting tests, generated files and migrations (`API ~350, web ~250`), from its blocks and the code it follows. Split any whose repositories together pass about 1,000, by surface or action, never by layer (METHOD.md section 6.3). Don't split smaller: every session pays a fixed start.
+    - **Size:** estimate its changed lines, by repository, doc comments counted, not counting tests, generated files and migrations (`API ~350, web ~250`), from its blocks and the code it follows. Split any whose repositories together pass about 1,200, by surface or action, never by layer (METHOD.md section 6.3). Don't split smaller: every session pays a fixed start.
     - **Follows:** one existing file on the main line whose shape its code follows, named with what it is ("as `parties`' add payer": `apps/api/src/modules/parties/...`), where one exists; "none" for the first of its kind.
     - **Artboards:** the exact titles of the artboards each surface is built to; "none" for a checkpoint with no screen.
 19. **Increments:** 2 to 5, each a capability a named role can use, with a one-sentence demo and the PO's acceptance steps.
@@ -159,7 +159,7 @@ Before asking the PO anything, run the plan checks below against the decisions a
 - A9: every command that changes data has a row with every cell answered; no module calls audit or notification directly.
 - A10: every artboard state has a seed record from the sample data. A12: every difference has the PO's agreement. A14: every decision names the alternative rejected.
 - Part B: every checkpoint is one visible behaviour, with every block it needs; every list has its own query; every surface that loads has its states; every server list has every query, filter and server line; every increment has acceptance steps.
-- Size: every checkpoint has a Size line, by repository, and a Follows line; no checkpoint's estimate, its repositories together, is past about 1,000 changed lines without its reason in the header's Length line; doc comments are in the estimate.
+- Size: every checkpoint has a Size line, by repository, and a Follows line; no checkpoint's estimate, its repositories together, is past about 1,200 changed lines without its reason in the header's Length line; doc comments are in the estimate.
 - Tests: every rule's refusal has an API or database test; no browser test only repeats a refusal another test covers.
 - Artboards: every checkpoint with a screen has an Artboards line naming exact titles, and every artboard in A2 is in one checkpoint's Artboards line.
 - C2: every rule, pattern, convention, sample record, module or foundation first settled here has a promotion row.
